@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { SOON, SYSTEMS } from './data/index.ts'
+import { SYSTEMS } from './data/index.ts'
 import type { Implant, System } from './data/types.ts'
 import { addRecent, readRecent } from './recent.ts'
 import { drillsFor, findCode, implantName, mm, partsFor, RESTORATIONS, ROLES, sourceText, systemById, tint } from './select.ts'
@@ -49,7 +49,6 @@ function Start() {
             <PhotoLock open />
             <nav className="tiles systems" aria-label="Systemy">
               {SYSTEMS.map((s) => <a key={s.id} className="card tile wide" href={`#/${s.id}/p`}><span><b>{s.name}</b><small>{s.maker}</small></span><Img id={s.photo} /></a>)}
-              {SOON.map(([name, maker]) => <p key={name} className="card tile soon"><span><b>{name}</b><small>{maker}, w przygotowaniu</small></span></p>)}
             </nav>
             {recent.length > 0 && (
               <>
@@ -100,7 +99,10 @@ function SizePicker({ system, implants, selected, base }: { system: System; impl
 const platformOf = (system: System, implant: Implant | undefined) => system.platforms.find((p) => p.key === implant?.platform)
 const chipOf = (implant: Implant | undefined, extra: string) => implant && `${implantName(implant)} ${implant.platform}, ${extra}`
 
-function Prosthetics({ system, implant }: { system: System; implant?: Implant }) {
+function Prosthetics({ system, implant: chosen }: { system: System; implant?: Implant }) {
+  // Jedna platforma = te same części do każdej średnicy, więc nie ma o co pytać.
+  const single = system.platforms.length === 1
+  const implant = chosen ?? (single ? system.implants[0] : undefined)
   const base = `#/${system.id}/p`
   return (
     <>
@@ -108,8 +110,8 @@ function Prosthetics({ system, implant }: { system: System; implant?: Implant })
       <main>
         <PhotoLock />
         <Unverified system={system} />
-        <SizePicker system={system} implants={system.implants.filter((i) => !i.line)} selected={implant} base={base} />
-        <h2 id={implant && 'dalej'}>Odbudowa</h2>
+        {single ? <p className="muted">{system.sizeNote}</p> : <SizePicker system={system} implants={system.implants.filter((i) => !i.line)} selected={implant} base={base} />}
+        <h2 id={implant && !single ? 'dalej' : undefined}>Odbudowa</h2>
         {implant ? (
           <nav className="tiles" aria-label="Odbudowa">
             {RESTORATIONS.map((r) => (
@@ -173,7 +175,7 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
   const sub = implant && `${system.name}, ${implantName(implant)}, ${implant.platform}`
   const color = platform?.color ?? 'transparent'
   useEffect(() => { if (steps && chosen && sub) addRecent({ hash: location.hash, title: `Wiertła: ${chosen.name.toLowerCase()}`, sub, color }) }, [steps, chosen, sub, color])
-  const code = implant?.lengths.find(([l]) => l === length)?.[1]
+  const code = implant?.lengths.find(([l]) => l === length)?.slice(1).join(' / ')
   return (
     <>
       <Header title={system.name} sub={system.maker} back="#/" platform={platform} chip={chipOf(implant, 'chirurgia')} />

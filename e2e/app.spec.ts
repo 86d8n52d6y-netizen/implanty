@@ -107,11 +107,32 @@ test('PrimeTaper: Ø5,4 pokazuje części L i ostrzega przed XL', async ({ page 
   await expect(page.getByRole('article')).toHaveCount(0)
 })
 
+test('Neodent: bez pytania o średnicę, prosty 32 i kątowy 20 Ncm; Ø6,0 bez kości I i II', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: /Helix GM/ }).click()
+  await expect(page.getByRole('heading', { name: 'Średnica implantu' })).toHaveCount(0)
+  await axe(page)
+  await page.getByRole('link', { name: /Most przykręcany/ }).click()
+  const card = (name: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await expect(card('Mini Conical prosty').locator('.torque')).toContainText('32 Ncmśrubokręt sześciokątny')
+  await expect(card('Mini Conical kątowy 17° i 30°').locator('.torque')).toContainText('20 Ncmśrubokręt Neo')
+  await axe(page)
+  await page.goto('./#/neo/ch/60')
+  await expect(page.getByRole('link', { name: /Kość III i IV/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Kość I i II/ })).toHaveCount(0)
+  await page.goto('./#/neo/ch/43/gesta')
+  await page.getByRole('button', { name: '10 mm' }).click()
+  await expect(page.getByText('140.949 / 109.949')).toBeVisible()
+  await expect(page.locator('.steps li').last()).toContainText('103.516')
+  await axe(page)
+})
+
 const RESULTS = ['przykrecana', 'cementowana', 'most', 'proteza', 'tymczasowa', 'gojenie']
 const SCREENS = {
   start: [''],
   tpc: ['tpc/p/42', 'tpc/ch/42/gesta', 'tpc/ch/33/pelny', 'tpc/kontrola', ...RESULTS.map((r) => `tpc/p/42/${r}`)],
   ev: ['ev/p/54', 'ev/ch/54/bardzo-gesta', 'ev/kontrola', 'ev/p/30/proteza', ...RESULTS.map((r) => `ev/p/54/${r}`)],
+  neo: ['neo/p', 'neo/p/60', 'neo/ch/50/gesta', 'neo/ch/70/miekka', 'neo/kontrola', ...RESULTS.map((r) => `neo/p/gm/${r}`)],
 }
 for (const [name, paths] of Object.entries(SCREENS)) test(`${name}: każdy ekran mieści się na szerokość, także przy powiększonym tekście`, async ({ page }) => {
   // Verdana: szeroki krój, zapas na inne telefony. 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; przeglądarka testowa ma mniejszy.

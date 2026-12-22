@@ -58,7 +58,6 @@ main > .src { margin: .3rem .5rem 0; }
 .tile small { display: block; margin-top: .3rem; color: var(--muted); letter-spacing: 0; }
 .tile.wide { grid-column: 1 / -1; min-height: 8rem; flex-direction: row; align-items: center; font-size: 1.6rem; }
 .tile.wide .shot { width: 7.5rem; height: 7.5rem; }
-.soon { color: var(--muted); }
 .shot { flex: none; width: 6rem; height: 5.5rem; padding: .4rem; align-self: flex-end; border-radius: 16px; background: var(--tray); }
 .tile.wide .shot { align-self: center; }
 :is(.shot, .photo) img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; } /* część zdjęć ma białe tło */

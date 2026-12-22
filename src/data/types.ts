@@ -36,10 +36,13 @@ export interface Part {
 export interface Implant {
   key: string
   d: number
+  /** Zamiast średnicy, gdy części pasują do każdej (system z jedną platformą). */
+  name?: string
   platform: string
   line?: string
   photo?: string
-  lengths: [mm: number, code?: string][]
+  /** `alt` = ten sam implant z inną powierzchnią */
+  lengths: [mm: number, code?: string, alt?: string][]
   notes?: string[]
   warn?: string
   /** Gdy ta linia implantów ma w instrukcji własną sekwencję. */

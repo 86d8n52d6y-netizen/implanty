@@ -50,13 +50,13 @@ export function findCode(text: string, systems = SYSTEMS): Hit[] {
   if (q.length < 3) return []
   const hits: Hit[] = systems.flatMap((system) => [
     ...system.parts.flatMap((part) => part.variants.flatMap((variant) => (variant.code ? [{ system, part, variant, code: variant.code }] : []))),
-    ...system.implants.flatMap((implant) => implant.lengths.flatMap(([, code]) => (code ? [{ system, implant, code }] : []))),
+    ...system.implants.flatMap((implant) => implant.lengths.flatMap(([, ...codes]) => codes.flatMap((code) => (code ? [{ system, implant, code }] : [])))),
   ])
   const rank = (h: Hit) => { const c = norm(h.code); return c === q ? 0 : c.startsWith(q) ? 1 : c.includes(q) ? 2 : 3 }
   return hits.filter((h) => rank(h) < 3).sort((a, b) => rank(a) - rank(b)).slice(0, 12)
 }
 
 export const mm = (n: number) => String(n).replace('.', ',')
-export const implantName = (i: System['implants'][number]) => `Ø${mm(i.d)}${i.line ? ` ${i.line}` : ''}`
+export const implantName = (i: System['implants'][number]) => i.name ?? `Ø${mm(i.d)}${i.line ? ` ${i.line}` : ''}`
 export const sourceText = (system: System, [doc, page]: Source) => `${system.docs[doc]}, s.\u00a0${page}`
 export const tint = (p: Platform | undefined) => (p ? { '--pf': p.color, '--pf-ink': p.ink } as CSSProperties : undefined)
