@@ -1,0 +1,30 @@
+// Tylko lokalnie na Macu (PDF-y nie są w repo): czy każdy kod z danych istnieje w dokumencie, i na której stronie.
+// Użycie: node scripts/check-codes.mjs "<folder z PDF-ami>"
+import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { SYSTEMS } from '../src/data/index.ts'
+
+const dir = process.argv[2]
+const FILES = {
+  tpc: { prot: 'BioHorizons_TPC_Prosthetic_Catalog.pdf', chir: 'BioHorizons_TPC_Surgical_Manual_Catalog.pdf' },
+}
+const JXA = `ObjC.import('PDFKit');function run(a){const d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0]));const o=[];for(let i=0;i<d.pageCount;i++)o.push(ObjC.unwrap(d.pageAtIndex(i).string));return JSON.stringify(o)}`
+let bad = 0, n = 0
+for (const s of SYSTEMS) {
+  const pages = Object.fromEntries(Object.entries(FILES[s.id]).map(([k, f]) => {
+    if (!existsSync(`${dir}/${f}`)) throw new Error(`Brak pliku: ${dir}/${f}`)
+    return [k, JSON.parse(execFileSync('osascript', ['-l', 'JavaScript', '-e', JXA, `${dir}/${f}`], { encoding: 'utf8', maxBuffer: 1e8 }))]
+  }))
+  const has = (text, code) => new RegExp(`(^|[^A-Za-z0-9-])${code.replace(/[.]/g, '\\$&')}(?![A-Za-z0-9])`).test(text)
+  const check = (code, [doc, page], what) => {
+    n++
+    if (has(pages[doc][page - 1] ?? '', code)) return
+    const found = pages[doc].flatMap((t, i) => (has(t, code) ? [i + 1] : []))
+    if (found.length === 0) { bad++; console.log(`BRAK  ${s.id} ${code} (${what})`) } else console.log(`strona ${found.join(', ')} zamiast ${page}: ${code} (${what})`)
+  }
+  for (const p of s.parts) for (const v of p.variants) if (v.code) check(v.code, p.src, p.name)
+  for (const i of s.implants) for (const [, c] of i.lengths) if (c) check(c, s.implantSrc, `implant ${i.key}`)
+  for (const [k, ps] of Object.entries(s.drills)) for (const steps of Object.values(ps)) for (const d of steps) if (d.code) check(d.code, s.drillCodeSrc, `wiertło ${k}`)
+}
+console.log(`Sprawdzono ${n}, brakuje ${bad}`)
+process.exit(bad ? 1 : 0)

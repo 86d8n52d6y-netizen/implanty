@@ -1,0 +1,44 @@
+import { useSyncExternalStore } from 'react'
+
+// public/photos.bin = sól (16 B) + IV (12 B) + AES-GCM(JSON { id: base64 webp }). Tworzy go scripts/pack-photos.mjs.
+export const ITERATIONS = 600_000
+const KEY = 'implanty.haslo'
+
+type State = { status: 'zamkniete' | 'otwieram' | 'otwarte' | 'zle-haslo' | 'brak-pliku'; urls: Record<string, string> }
+let state: State = { status: 'zamkniete', urls: {} }
+const listeners = new Set<() => void>()
+const set = (s: State) => { state = s; listeners.forEach((l) => l()) }
+
+export async function decrypt(buf: ArrayBuffer, password: string): Promise<Record<string, string>> {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: buf.slice(0, 16), iterations: ITERATIONS }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, key, buf.slice(28))
+  return JSON.parse(new TextDecoder().decode(plain))
+}
+
+export async function unlock(password: string) {
+  set({ status: 'otwieram', urls: {} })
+  let buf: ArrayBuffer
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL}photos.bin`)
+    if (!res.ok) throw new Error(String(res.status))
+    buf = await res.arrayBuffer()
+  } catch {
+    return set({ status: 'brak-pliku', urls: {} })
+  }
+  try {
+    const files = await decrypt(buf, password)
+    localStorage.setItem(KEY, password)
+    set({ status: 'otwarte', urls: Object.fromEntries(Object.entries(files).map(([id, b64]) => [id, `data:image/webp;base64,${b64}`])) })
+  } catch {
+    localStorage.removeItem(KEY)
+    set({ status: 'zle-haslo', urls: {} })
+  }
+}
+
+export function unlockSaved() {
+  const saved = localStorage.getItem(KEY)
+  if (saved) void unlock(saved)
+}
+
+export const usePhotos = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => state)

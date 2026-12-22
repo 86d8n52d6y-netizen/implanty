@@ -1,0 +1,71 @@
+import { expect, test } from 'vitest'
+import { pack } from '../scripts/pack.mjs'
+import { SYSTEMS } from './data/index.ts'
+import { decrypt } from './photos.ts'
+import { drillsFor, findCode, partsFor, RESTORATIONS } from './select.ts'
+
+const platformFor = (sys: string, d: number) => SYSTEMS.find((s) => s.id === sys)!.implants.filter((i) => i.d === d && !i.line).map((i) => i.platform)
+/** Ostatnia liczba w nazwie wiertła to jego średnica: „Krótkie, kość miękka 2,4/3,3” → 3.3 */
+const drillD = (name: string) => Number(name.match(/[\d,]+(?=\D*$)/)![0].replace(',', '.'))
+
+test('TPC: platforma dla każdej średnicy, Ø3,8 w obu', () => {
+  expect(platformFor('tpc', 3.3)).toEqual(['Narrow'])
+  expect(platformFor('tpc', 3.8)).toEqual(['Narrow', 'Regular'])
+  for (const d of [4.2, 4.6, 5.2]) expect(platformFor('tpc', d)).toEqual(['Regular'])
+})
+
+test.each(SYSTEMS)('$id: każda odbudowa na każdej platformie ma komplet albo jawny brak', (s) => {
+  for (const p of s.platforms) for (const r of RESTORATIONS) {
+    const parts = partsFor(s, p.key, r.key)
+    const gap = s.gaps?.some((g) => g.platform === p.key && g.restoration === r.key)
+    const main = r.key === 'gojenie' ? 'gojenie' : 'lacznik'
+    expect(gap || parts.some((x) => x.role === main && x.torque), `${p.key} ${r.key}`).toBe(true)
+    for (const x of parts) for (const v of x.variants) expect(v.p ?? p.key).toBe(p.key)
+  }
+})
+
+test.each(SYSTEMS)('$id: źródło, platformy, unikalne id i kody', (s) => {
+  const keys = s.platforms.map((p) => p.key)
+  expect(new Set(s.parts.map((p) => p.id)).size).toBe(s.parts.length)
+  const codes = [...s.parts.flatMap((p) => p.variants.map((v) => v.code)), ...s.implants.flatMap((i) => i.lengths.map(([, c]) => c))].filter(Boolean)
+  expect(codes.filter((c, i) => codes.indexOf(c) !== i)).toEqual([])
+  for (const src of [...s.parts, ...s.insertion, ...s.cautions].map((x) => x.src).concat([s.drillSrc])) {
+    expect(s.docs[src[0]]).toBeTruthy()
+    expect(src[1]).toBeGreaterThan(0)
+  }
+  for (const p of s.parts) for (const v of p.variants) if (v.p) expect(keys).toContain(v.p)
+  for (const i of s.implants) expect(keys).toContain(i.platform)
+})
+
+test.each(SYSTEMS)('$id: wiertła rosną i nie przekraczają średnicy implantu', (s) => {
+  for (const i of s.implants) {
+    const protocols = s.protocols.filter((p) => drillsFor(s, i.key, p.key))
+    expect(protocols.length, i.key).toBeGreaterThan(0)
+    for (const p of protocols) {
+      const ds = drillsFor(s, i.key, p.key)!.map((x) => drillD(x.name))
+      expect([...ds].sort((a, b) => a - b), `${i.key} ${p.key}`).toEqual(ds)
+      expect(ds.at(-1)!).toBeLessThanOrEqual(i.d)
+    }
+  }
+})
+
+test('TPC: sekwencja dla Ø4,2 dokładnie jak w instrukcji (s. 22 PDF)', () => {
+  const codes = (k: string) => drillsFor(SYSTEMS[0], '42', k)!.map((s) => s.code)
+  expect(codes('gesta')).toEqual(['TSD2020PD', 'TSD2032SB', 'TSD2037DB'])
+  expect(codes('pelny')).toEqual(['TSD2020PD', 'TSD2025DB', 'TSD2028DB', 'TSD2032DB', 'TSD2037DB'])
+})
+
+test('szukanie po kodzie: małe litery, spacje, myślniki', () => {
+  expect(findCode('crte2s')[0]).toMatchObject({ code: 'CRTE2S', variant: { p: 'Regular', gh: 2 } })
+  expect(findCode('02748 cb')[0].code).toBe('02748-CB')
+  expect(findCode('CTA3810R')[0].implant?.platform).toBe('Regular')
+  expect(findCode('cr')).toEqual([])
+  expect(findCode('zzzzz')).toEqual([])
+})
+
+test('zdjęcia: dobre hasło otwiera, złe nie', async () => {
+  const bin = await pack({ a: 'QUJD' }, 'dobre')
+  const buf = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer
+  expect(await decrypt(buf, 'dobre')).toEqual({ a: 'QUJD' })
+  await expect(decrypt(buf, 'zle')).rejects.toThrow()
+})
