@@ -111,9 +111,8 @@ const parts: Part[] = [
   {
     id: 'tpc-mu-angled', role: 'lacznik', for: ['most'],
     name: 'Multi-unit kątowy', orig: 'Conical Multi-unit 17° / 30° Angled Abutment', photo: 'tpc-mu-angled',
-    torque: T20, src: ['prot', 17],
-    notes: ['6 pozycji co 60°.', 'W zestawie uchwyt i śruba CMUAS.'],
-    warn: 'Katalog jest niespójny: s. 17 podaje adapter Multi-unit Hex, a s. 18 dla śruby CMUAS hex 1,25 mm.',
+    torque: { ncm: '20', driver: `${HEX} lub adapter Multi-unit Hex` }, src: ['prot', 17],
+    notes: ['6 pozycji co 60°.', 'W zestawie uchwyt i śruba CMUAS.', 'Katalog podaje oba narzędzia: adapter na s. 17, hex 1,25 mm dla śruby CMUAS na s. 18.'],
     variants: [
       ...rows(N, ['angle', 'gh'], [['CN17MU2', 17, 2], ['CN17MU3', 17, 3], ['CN17MU4', 17, 4], ['CN30MU2', 30, 2], ['CN30MU3', 30, 3], ['CN30MU4', 30, 4]]),
       ...rows(R, ['angle', 'gh'], [['CR17MU2', 17, 2], ['CR17MU3', 17, 3], ['CR17MU4', 17, 4], ['CR30MU2', 30, 2], ['CR30MU3', 30, 3], ['CR30MU4', 30, 4]]),
@@ -190,7 +189,7 @@ const parts: Part[] = [
   {
     id: 'tpc-mu-adapter', role: 'narzedzie', for: ['most'],
     name: 'Adapter Multi-unit Hex', orig: 'Multi-unit Hex Adapter', photo: 'tpc-mu-adapter', src: ['prot', 19],
-    notes: ['Do multi-unitów prostych. Nie przekraczać 20 Ncm.'],
+    notes: ['Do multi-unitów prostych i kątowych. Nie przekraczać 20 Ncm.'],
     variants: [{ code: 'PXMUHAH', kind: 'na kątnicę' }, { code: 'PXMUHAR', kind: 'na klucz, kwadrat 4 mm' }, { code: 'PXMUHAM', kind: 'ręczny' }],
   },
 
@@ -415,7 +414,7 @@ const SHORT: Pick<Implant, 'line' | 'notes' | 'drills'> = {
 
 const implants: Implant[] = [
   { key: '33', d: 3.3, platform: N, photo: 'tpc-i33', lengths: lens('33'), warn: ANTERIOR },
-  { key: '38n', d: 3.8, platform: N, photo: 'tpc-i38n', lengths: lens('38') },
+  { key: '38n', d: 3.8, platform: N, photo: 'tpc-i38n', lengths: lens('38'), warn: ANTERIOR },
   { key: '38r', d: 3.8, platform: R, photo: 'tpc-i38r', lengths: lens('38', 'R') },
   { key: '42', d: 4.2, platform: R, photo: 'tpc-i42', lengths: lens('42') },
   { key: '46', d: 4.6, platform: R, photo: 'tpc-i46', lengths: lens('46') },

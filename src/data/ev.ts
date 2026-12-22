@@ -390,5 +390,5 @@ export const ev: System = {
     { text: 'Wybieraj najszerszy implant, jaki się mieści, zwłaszcza w odcinku bocznym.', src: ['chir', 7] },
     { text: 'Wiertła wymieniaj po około 10 zabiegach, a tępe od razu.', src: ['chir', 9] },
   ],
-  verified: null,
+  verified: '2026-12-22',
 }
