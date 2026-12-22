@@ -7,6 +7,7 @@ import { SYSTEMS } from '../src/data/index.ts'
 const dir = process.argv[2]
 const FILES = {
   tpc: { prot: 'BioHorizons_TPC_Prosthetic_Catalog.pdf', chir: 'BioHorizons_TPC_Surgical_Manual_Catalog.pdf' },
+  ev: { kat: 'EV_Prosthetics_Catalog.pdf', pod: 'EV_Prosthetics_Manual.pdf', chir: 'PrimeTaper_Surgical_Manual_Catalog.pdf' },
 }
 const JXA = `ObjC.import('PDFKit');function run(a){const d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0]));const o=[];for(let i=0;i<d.pageCount;i++)o.push(ObjC.unwrap(d.pageAtIndex(i).string));return JSON.stringify(o)}`
 let bad = 0, n = 0
@@ -24,7 +25,7 @@ for (const s of SYSTEMS) {
   }
   for (const p of s.parts) for (const v of p.variants) if (v.code) check(v.code, p.src, p.name)
   for (const i of s.implants) for (const [, c] of i.lengths) if (c) check(c, s.implantSrc, `implant ${i.key}`)
-  for (const [k, ps] of Object.entries(s.drills)) for (const steps of Object.values(ps)) for (const d of steps) if (d.code) check(d.code, s.drillCodeSrc, `wiertło ${k}`)
+  for (const [k, ps] of Object.entries(s.drills)) for (const steps of Object.values(ps)) for (const d of steps) for (const c of [d.code, d.alt]) if (c) check(c, s.drillCodeSrc, `wiertło ${k}`)
 }
 console.log(`Sprawdzono ${n}, brakuje ${bad}`)
 process.exit(bad ? 1 : 0)

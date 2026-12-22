@@ -81,7 +81,7 @@ function SizePicker({ system, implants, selected, base }: { system: System; impl
     <section>
       <h2>Średnica implantu</h2>
       <div className="grid">
-        {system.platforms.map((p) => (
+        {system.platforms.filter((p) => implants.some((i) => i.platform === p.key)).map((p) => (
           <div key={p.key} className="card platform" style={tint(p)} role="group" aria-label={`Platforma ${p.key}`}>
             <p><b>{p.key}</b><span>{p.hint}</span></p>
             <div>
@@ -129,9 +129,9 @@ function Prosthetics({ system, implant }: { system: System; implant?: Implant })
 function Result({ system, implant, restoration }: { system: System; implant: Implant; restoration: (typeof RESTORATIONS)[number] }) {
   const platform = platformOf(system, implant)
   const sub = `${system.name}, ${implantName(implant)}, ${implant.platform}`
-  const parts = partsFor(system, implant.platform, restoration.key)
-  const roles = ROLES.filter((r) => parts.some((p) => p.role === r.key))
   const gap = system.gaps?.find((g) => g.platform === implant.platform && g.restoration === restoration.key)
+  const parts = gap ? [] : partsFor(system, implant.platform, restoration.key)
+  const roles = ROLES.filter((r) => parts.some((p) => p.role === r.key))
   const color = platform?.color ?? 'transparent'
   useEffect(() => addRecent({ hash: location.hash, title: restoration.name, sub, color }), [restoration, sub, color])
   const torques = Object.entries(Object.groupBy(parts.filter((p) => p.torque && p.role !== 'lab'), (p) => `${p.torque!.ncm}${p.torque!.hand ? ' ręcznie' : ''}`)) as [string, typeof parts][]
@@ -180,7 +180,7 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
       <main>
         <PhotoLock />
         <Unverified system={system} />
-        <SizePicker system={system} implants={system.implants} selected={implant} base={base} />
+        <SizePicker system={system} implants={system.implants.filter((i) => system.drills[i.key])} selected={implant} base={base} />
         {implant && (
           <div id={steps ? undefined : 'dalej'} className="next">
             {implant.warn && <p className="warn">{implant.warn}</p>}
@@ -202,7 +202,7 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
               {steps.map((s, i) => (
                 <li key={s.code ?? i} className="card">
                   <Photo id={s.photo} alt={s.name} />
-                  <div><b>{s.name}</b><small>{s.code}{s.optional && (s.code ? ', opcjonalnie' : 'opcjonalnie')}</small><p>{s.rpm}<small> obr./min</small></p>{s.note && <small>{s.note}</small>}</div>
+                  <div><b>{s.name}</b><small>{s.code}{s.alt && ` / ${s.alt}`}{s.optional && (s.code ? ', opcjonalnie' : 'opcjonalnie')}</small><p>{s.rpm}<small> obr./min</small></p>{s.note && <small>{s.note}</small>}</div>
                 </li>
               ))}
             </ol>
@@ -242,7 +242,7 @@ function Control({ system }: { system: System }) {
               {system.parts.map((p) => (
                 <tr key={p.id}>
                   <th scope="row">{p.name}<small lang="en">{p.orig}</small><small>{sourceText(system, p.src)}</small></th>
-                  <td>{p.torque ? <><b>{p.torque.ncm} Ncm{p.torque.hand && ' ręcznie'}</b><small>{p.torque.driver}</small></> : <small>nie podano</small>}</td>
+                  <td>{p.torque ? <><b>{p.torque.ncm} Ncm{p.torque.hand && ' ręcznie'}</b><small>{p.torque.driver}</small>{p.torque.src && <small>{sourceText(system, p.torque.src)}</small>}</> : <small>nie podano</small>}</td>
                 </tr>
               ))}
             </tbody>

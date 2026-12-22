@@ -1,8 +1,6 @@
 export type Restoration = 'przykrecana' | 'cementowana' | 'most' | 'proteza' | 'tymczasowa' | 'gojenie'
 export type Role = 'skan' | 'gojenie' | 'lacznik' | 'sruba' | 'cylinder' | 'retencja' | 'lab' | 'narzedzie'
 
-/** Moment dokładnie tak, jak podaje producent. `hand` = dokręcanie ręczne. */
-export interface Torque { ncm: string; hand?: boolean; driver: string }
 
 /** Jeden wiersz tabeli w katalogu. Brak `p` = pasuje do każdej platformy systemu. */
 export interface Variant {
@@ -17,6 +15,9 @@ export interface Variant {
 
 /** [klucz dokumentu, numer strony w pliku PDF] */
 export type Source = readonly [doc: string, page: number]
+
+/** Moment dokładnie tak, jak podaje producent. `hand` = dokręcanie ręczne, `src` = gdy moment jest w innym miejscu niż kody. */
+export interface Torque { ncm: string; hand?: boolean; driver: string; src?: Source }
 
 export interface Part {
   id: string
@@ -48,6 +49,8 @@ export interface Implant {
 export interface DrillStep {
   name: string
   code?: string
+  /** Drugi kod tego samego kroku, np. wersja długa. */
+  alt?: string
   rpm: string
   optional?: boolean
   note?: string

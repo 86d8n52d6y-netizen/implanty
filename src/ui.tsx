@@ -149,7 +149,7 @@ export function PartCard({ part, system, children }: { part: Part; system: Syste
         <summary>{inline ? 'Szczegóły' : 'Kody i szczegóły'}{!inline && <span className="count">{part.variants.length}</span>}<Plus /></summary>
         {!inline && <Variants variants={part.variants} />}
         {part.notes && <ul className="notes">{part.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-        <p className="src">{sourceText(system, part.src)}</p>
+        <p className="src">{sourceText(system, part.src)}{part.torque?.src && `. Moment: ${sourceText(system, part.torque.src)}`}</p>
       </details>
     </article>
   )

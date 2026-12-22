@@ -58,5 +58,5 @@ export function findCode(text: string, systems = SYSTEMS): Hit[] {
 
 export const mm = (n: number) => String(n).replace('.', ',')
 export const implantName = (i: System['implants'][number]) => `Ø${mm(i.d)}${i.line ? ` ${i.line}` : ''}`
-export const sourceText = (system: System, [doc, page]: Source) => `${system.docs[doc]}, s. ${page}`
+export const sourceText = (system: System, [doc, page]: Source) => `${system.docs[doc]}, s.\u00a0${page}`
 export const tint = (p: Platform | undefined) => (p ? { '--pf': p.color, '--pf-ink': p.ink } as CSSProperties : undefined)

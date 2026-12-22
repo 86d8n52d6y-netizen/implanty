@@ -14,6 +14,10 @@ test('TPC: platforma dla każdej średnicy, Ø3,8 w obu', () => {
   for (const d of [4.2, 4.6, 5.2]) expect(platformFor('tpc', d)).toEqual(['Regular'])
 })
 
+test('EV: Ø5,4 to L, nie XL; Ø3,0 to XS', () => {
+  expect([3, 3.6, 4.2, 4.8, 5.4].flatMap((d) => platformFor('ev', d))).toEqual(['XS', 'S', 'M', 'L', 'L'])
+})
+
 test.each(SYSTEMS)('$id: każda odbudowa na każdej platformie ma komplet albo jawny brak', (s) => {
   for (const p of s.platforms) for (const r of RESTORATIONS) {
     const parts = partsFor(s, p.key, r.key)
@@ -29,7 +33,7 @@ test.each(SYSTEMS)('$id: źródło, platformy, unikalne id i kody', (s) => {
   expect(new Set(s.parts.map((p) => p.id)).size).toBe(s.parts.length)
   const codes = [...s.parts.flatMap((p) => p.variants.map((v) => v.code)), ...s.implants.flatMap((i) => i.lengths.map(([, c]) => c))].filter(Boolean)
   expect(codes.filter((c, i) => codes.indexOf(c) !== i)).toEqual([])
-  for (const src of [...s.parts, ...s.insertion, ...s.cautions].map((x) => x.src).concat([s.drillSrc])) {
+  for (const src of [...s.parts, ...s.insertion, ...s.cautions].map((x) => x.src).concat([s.drillSrc], s.parts.flatMap((p) => (p.torque?.src ? [p.torque.src] : [])))) {
     expect(s.docs[src[0]]).toBeTruthy()
     expect(src[1]).toBeGreaterThan(0)
   }
@@ -38,11 +42,11 @@ test.each(SYSTEMS)('$id: źródło, platformy, unikalne id i kody', (s) => {
 })
 
 test.each(SYSTEMS)('$id: wiertła rosną i nie przekraczają średnicy implantu', (s) => {
-  for (const i of s.implants) {
+  for (const i of s.implants.filter((x) => x.lengths.length > 0)) {
     const protocols = s.protocols.filter((p) => drillsFor(s, i.key, p.key))
     expect(protocols.length, i.key).toBeGreaterThan(0)
     for (const p of protocols) {
-      const ds = drillsFor(s, i.key, p.key)!.map((x) => drillD(x.name))
+      const ds = drillsFor(s, i.key, p.key)!.filter((x) => /\d/.test(x.name)).map((x) => drillD(x.name))
       expect([...ds].sort((a, b) => a - b), `${i.key} ${p.key}`).toEqual(ds)
       expect(ds.at(-1)!).toBeLessThanOrEqual(i.d)
     }
@@ -53,6 +57,13 @@ test('TPC: sekwencja dla Ø4,2 dokładnie jak w instrukcji (s. 22 PDF)', () => {
   const codes = (k: string) => drillsFor(SYSTEMS[0], '42', k)!.map((s) => s.code)
   expect(codes('gesta')).toEqual(['TSD2020PD', 'TSD2032SB', 'TSD2037DB'])
   expect(codes('pelny')).toEqual(['TSD2020PD', 'TSD2025DB', 'TSD2028DB', 'TSD2032DB', 'TSD2037DB'])
+})
+
+test('EV: sekwencje dokładnie jak w tabelach (instrukcja chirurgiczna, s. 14 i 15 PDF)', () => {
+  const nums = (key: string, p: string) => drillsFor(SYSTEMS[1], key, p)!.map((s) => s.name.match(/iertło (\d)/)?.[1] ?? s.name[0]).join('')
+  expect(['36', '42', '48', '54'].map((k) => nums(k, 'zalecany'))).toEqual(['P134', 'P1345', 'P1356', 'P13567'])
+  expect(['36', '42', '48', '54'].map((k) => nums(k, 'bardzo-miekka'))).toEqual(['P124', 'P135', 'P1346', 'P1357'])
+  expect(['36', '42', '48', '54'].map((k) => nums(k, 'bardzo-gesta'))).toEqual(['P134G', 'P1345G', 'P1356G', 'P13567G'])
 })
 
 test('szukanie po kodzie: małe litery, spacje, myślniki', () => {
