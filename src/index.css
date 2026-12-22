@@ -117,11 +117,12 @@ details[open]::details-content { block-size: auto; }
 
 /* momenty */
 .torques { background: var(--strong); color: var(--on-strong); padding-block: .5rem; }
-.torques dl > div { display: grid; grid-template-columns: 7.25rem 1fr; gap: .75rem; align-items: center; padding: .85rem 0; }
+.torques dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1rem; }
+.torques dl > div { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: .85rem 0; }
 .torques dl > div + div { border-top: 1px solid rgb(255 255 255 / .18); }
-.torques dt { font-size: 2.4rem; line-height: 1; white-space: nowrap; font-weight: 600; letter-spacing: -.05em; }
+.torques dt { font-size: min(2.4rem, 10vw); line-height: 1; white-space: nowrap; font-weight: 600; letter-spacing: -.05em; }
 .torques dt small { display: block; margin-top: .15rem; font-size: .88rem; letter-spacing: 0; color: var(--on-strong-muted); }
-.torques dd { font-size: .95rem; line-height: 1.35; color: var(--on-strong-muted); }
+.torques dd { overflow-wrap: anywhere; font-size: .95rem; line-height: 1.35; color: var(--on-strong-muted); }
 
 /* karta części */
 .part-top { display: flex; gap: 1rem; }
@@ -192,7 +193,8 @@ legend { padding: 0; margin-bottom: .35rem; font-size: .88rem; color: var(--mute
 .dot { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
 .legal { margin: 2.25rem .5rem 0; color: var(--muted); font-size: .85rem; }
 .muted + .card { margin-top: 1rem; }
-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .92rem; overflow-wrap: anywhere; }
+thead th:first-child { width: 60%; }
 th, td { padding: .6rem .35rem .6rem 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; font-weight: 400; }
 tbody th { font-weight: 650; }
 thead th { padding-top: 0; font-size: .85rem; color: var(--muted); border: 0; }

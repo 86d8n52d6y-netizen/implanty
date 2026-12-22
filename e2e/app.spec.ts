@@ -90,10 +90,10 @@ test('pasek pod kciukiem przenosi do działu', async ({ page }) => {
 })
 
 test('każdy ekran mieści się na szerokość, także przy powiększonym tekście', async ({ page }) => {
-  // 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; przeglądarka testowa ma mniejszy.
+  // Verdana: szeroki krój, zapas na inne telefony. 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; przeglądarka testowa ma mniejszy.
   for (const px of [17, 23]) for (const path of ['', 'tpc/p/42', 'tpc/ch/42/gesta', 'tpc/ch/33/pelny', 'tpc/kontrola', ...['przykrecana', 'cementowana', 'most', 'proteza', 'tymczasowa', 'gojenie'].map((r) => `tpc/p/42/${r}`)]) {
     await page.goto(`./#/${path}`)
-    await page.addStyleTag({ content: `html { font-size: ${px}px !important }` })
+    await page.addStyleTag({ content: `html { font-size: ${px}px !important } body { font-family: Verdana, sans-serif !important }` })
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true }))
     const wide = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => `${e.tagName}.${e.className} ${e.textContent?.slice(0, 40)}`))

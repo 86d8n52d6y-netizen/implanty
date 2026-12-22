@@ -488,5 +488,5 @@ export const tpc: System = {
     { text: 'Obciążenie natychmiastowe tylko bez kontaktu w zwarciu albo przy zblokowaniu kilku implantów. Implantów Short nie wolno obciążać natychmiast.', src: ['chir', 18] },
     { text: 'Stałe chłodzenie jałową solą. Wiertła wymieniaj po 12–20 łożach.', src: ['chir', 18] },
   ],
-  verified: null,
+  verified: '2026-12-22',
 }
