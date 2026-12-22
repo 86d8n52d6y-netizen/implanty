@@ -518,5 +518,5 @@ export const neo: System = {
     { text: 'Klucza dynamometrycznego nie używaj do przenoszenia implantu, bo go nie trzyma.', src: ['chir', 41] },
     { text: 'Zostaw co najmniej 1,5 mm kości wokół implantu.', src: ['chir', 22] },
   ],
-  verified: null,
+  verified: '2026-12-22',
 }
