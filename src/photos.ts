@@ -16,7 +16,11 @@ export async function decrypt(buf: ArrayBuffer, password: string): Promise<Recor
   return JSON.parse(new TextDecoder().decode(plain))
 }
 
-export async function unlock(password: string) {
+/** Hasło ma postać xxxx-xxxx-…; kreski, spacje i wielkość liter przy przepisywaniu nie mają znaczenia. */
+export const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '').match(/.{1,4}/g)?.join('-') ?? ''
+
+export async function unlock(typed: string) {
+  const password = normalize(typed)
   set({ status: 'otwieram', urls: {} })
   let buf: ArrayBuffer
   try {

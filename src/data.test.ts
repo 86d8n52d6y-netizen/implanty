@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { pack } from '../scripts/pack.mjs'
 import { SYSTEMS } from './data/index.ts'
-import { decrypt } from './photos.ts'
+import { decrypt, normalize } from './photos.ts'
 import { drillsFor, findCode, partsFor, RESTORATIONS } from './select.ts'
 
 const platformFor = (sys: string, d: number) => SYSTEMS.find((s) => s.id === sys)!.implants.filter((i) => i.d === d && !i.line).map((i) => i.platform)
@@ -64,6 +64,7 @@ test('szukanie po kodzie: małe litery, spacje, myślniki', () => {
 })
 
 test('zdjęcia: dobre hasło otwiera, złe nie', async () => {
+  expect(normalize(' ABcd2345 ef')).toBe('abcd-2345-ef')
   const bin = await pack({ a: 'QUJD' }, 'dobre')
   const buf = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer
   expect(await decrypt(buf, 'dobre')).toEqual({ a: 'QUJD' })

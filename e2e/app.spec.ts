@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { pack } from '../scripts/pack.mjs'
 
-const PASSWORD = 'testowe-haslo'
+const PASSWORD = 'test-owe2-hasl'
 // Paczka testowa z jednym pikselem: prawdziwe hasło nie jest potrzebne ani tu, ani w CI.
 const PIXEL = 'UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='
 const testPack = (page: Page) => page.route('**/photos.bin', async (r) => r.fulfill({ body: Buffer.from(await pack({ 'tpc-i42': PIXEL, 'tpc-tibase': PIXEL }, PASSWORD)) }))
@@ -18,6 +18,7 @@ test('protetyka: Ø3,8 Regular → korona przykręcana', async ({ page }) => {
   await page.getByRole('link', { name: /Korona przykręcana/ }).click()
   const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Baza tytanowa antyrotacyjna' }) })
   await expect(card.locator('.torque')).toContainText('20 Ncm')
+  await card.getByText('Kody i szczegóły').click()
   await card.getByRole('group', { name: 'Wysokość dziąsłowa' }).getByRole('button', { name: '3 mm' }).click()
   await card.getByRole('group', { name: 'Wysokość trzonu' }).getByRole('button', { name: '6,5 mm' }).click()
   await expect(card.locator('.codes li')).toHaveText([/CRTE3T/])
@@ -31,6 +32,7 @@ test('protetyka: Ø3,8 Regular → korona przykręcana', async ({ page }) => {
 test('chirurgia: Ø4,2, kość gęsta', async ({ page }) => {
   await page.goto('./#/tpc/ch')
   await page.getByRole('group', { name: 'Platforma Regular' }).getByRole('link', { name: '4,2', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Kość i protokół' })).toBeInViewport()
   await page.getByRole('button', { name: '12 mm' }).click()
   await page.getByRole('link', { name: /Kość gęsta/ }).click()
   await expect(page.getByText('CTA4212')).toBeVisible()
@@ -54,13 +56,14 @@ test.describe('zdjęcia', () => {
     await testPack(page)
     await page.goto('./')
     await page.getByLabel('Hasło do zdjęć').fill('zle')
-    await page.getByRole('button', { name: 'Pokaż zdjęcia' }).click()
+    await page.getByRole('button', { name: 'Pokaż' }).click()
     await expect(page.getByText('Hasło się nie zgadza')).toBeVisible()
-    await page.getByLabel('Hasło do zdjęć').fill(PASSWORD)
-    await page.getByRole('button', { name: 'Pokaż zdjęcia' }).click()
+    await page.getByLabel('Hasło do zdjęć').fill('TEST owe2hasl')
+    await page.getByRole('button', { name: 'Pokaż' }).click()
     await expect(page.getByLabel('Hasło do zdjęć')).toHaveCount(0)
+    await page.goto('./#/tpc/p/38r/przykrecana')
     await page.reload()
-    await page.getByRole('button', { name: /Powiększ zdjęcie: Implant/ }).click()
+    await page.getByRole('button', { name: 'Powiększ zdjęcie: Baza tytanowa antyrotacyjna' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'Zamknij' }).click()
     await expect(page.getByRole('dialog')).toBeHidden()
@@ -79,10 +82,21 @@ test('działa bez internetu', async ({ page, context, browserName }) => {
   expect(await page.evaluate(async () => (await fetch('photos.bin')).ok)).toBe(true)
 })
 
-test('każdy ekran wyniku mieści się na szerokość telefonu', async ({ page }) => {
-  for (const r of ['przykrecana', 'cementowana', 'most', 'proteza', 'tymczasowa', 'gojenie']) {
-    await page.goto(`./#/tpc/p/42/${r}`)
+test('pasek pod kciukiem przenosi do działu', async ({ page }) => {
+  await page.goto('./#/tpc/p/42/most')
+  await expect(page.getByRole('heading', { name: 'Narzędzia' })).not.toBeInViewport()
+  await page.getByRole('navigation', { name: 'Przejdź do działu' }).getByRole('button', { name: 'Narzędzia' }).click()
+  await expect(page.getByRole('heading', { name: 'Narzędzia' })).toBeInViewport()
+})
+
+test('każdy ekran mieści się na szerokość, także przy powiększonym tekście', async ({ page }) => {
+  // 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; przeglądarka testowa ma mniejszy.
+  for (const px of [17, 23]) for (const path of ['', 'tpc/p/42', 'tpc/ch/42/gesta', 'tpc/ch/33/pelny', 'tpc/kontrola', ...['przykrecana', 'cementowana', 'most', 'proteza', 'tymczasowa', 'gojenie'].map((r) => `tpc/p/42/${r}`)]) {
+    await page.goto(`./#/${path}`)
+    await page.addStyleTag({ content: `html { font-size: ${px}px !important }` })
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), r).toBeLessThanOrEqual(0)
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true }))
+    const wide = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => `${e.tagName}.${e.className} ${e.textContent?.slice(0, 40)}`))
+    expect(wide, `${path} ${px}px`).toEqual([])
   }
 })

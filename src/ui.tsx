@@ -1,34 +1,38 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Part, Platform, System, Torque, Variant } from './data/types.ts'
-import { usePhotos } from './photos.ts'
+import { unlock, usePhotos } from './photos.ts'
 import { mm, sourceText, tint } from './select.ts'
 
-/** Pasek tytułu przyjmuje kolor platformy, żeby pomyłka była widoczna od razu. */
-export function Header({ title, sub, back, platform }: { title: string; sub?: string; back?: string; platform?: Platform }) {
-  useEffect(() => {
-    document.title = back ? `${title} · Implanty` : 'Implanty'
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', platform?.color ?? (dark ? '#111214' : '#f2f3f4'))
-  }, [title, back, platform])
+/** Pigułka w kolorze platformy zostaje na górze przy przewijaniu, żeby pomyłka była widoczna od razu. */
+export function Header({ title, sub, back, platform, chip }: { title: string; sub?: string; back?: string; platform?: Platform; chip?: string }) {
+  useEffect(() => { document.title = back ? `${title} · Implanty` : 'Implanty' }, [title, back])
   return (
-    <header className={platform ? 'head tinted' : 'head'} style={tint(platform)}>
+    <>
       {back && (
-        <a className="back" href={back} aria-label="Wstecz">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </a>
+        <nav className="bar" aria-label="Powrót">
+          <a className="round" href={back} aria-label="Wstecz">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </a>
+          {chip && <p className="chip-pf" style={tint(platform)}>{chip}</p>}
+        </nav>
       )}
-      <div>
+      <header className={back ? 'title' : 'title brand'}>
         <h1>{title}</h1>
         {sub && <p>{sub}</p>}
-      </div>
-    </header>
+      </header>
+    </>
   )
 }
 
+/** Samo zdjęcie, do kafli, które są linkami. */
+export function Img({ id }: { id: string | undefined }) {
+  const url = usePhotos().urls[id ?? '']
+  return url ? <span className="shot"><img src={url} alt="" /></span> : null
+}
+
 export function Photo({ id, alt }: { id: string | undefined; alt: string }) {
-  const { urls } = usePhotos()
+  const url = usePhotos().urls[id ?? '']
   const dialog = useRef<HTMLDialogElement>(null)
-  const url = id && urls[id]
   if (!url) return null
   return (
     <>
@@ -37,13 +41,40 @@ export function Photo({ id, alt }: { id: string | undefined; alt: string }) {
       </button>
       <dialog ref={dialog} className="zoom" aria-label={alt} onClick={() => dialog.current?.close()}>
         <img src={url} alt={alt} />
-        <button type="button">Zamknij</button>
+        <button type="button" className="btn">Zamknij</button>
       </dialog>
     </>
   )
 }
 
-export function TorqueView({ torque }: { torque: Torque }) {
+export function PhotoLock({ open }: { open?: boolean }) {
+  const { status } = usePhotos()
+  const [password, setPassword] = useState('')
+  if (status === 'otwarte') return null
+  const submit = (e: FormEvent) => { e.preventDefault(); void unlock(password) }
+  return (
+    <details className="card lock" open={open}>
+      <summary>Włącz zdjęcia<Plus /></summary>
+      <form onSubmit={submit}>
+        <label htmlFor="haslo">Hasło do zdjęć</label>
+        <div>
+          {/* type=text: długie hasło w ukrytym polu trudno przepisać na telefonie */}
+          <input id="haslo" type="text" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button type="submit" className="btn" disabled={!password.trim() || status === 'otwieram'}>{status === 'otwieram' ? 'Otwieram…' : 'Pokaż'}</button>
+        </div>
+        <p role="status">
+          {status === 'zle-haslo' ? 'Hasło się nie zgadza. Sprawdź, czy są wszystkie znaki; kreski i wielkość liter nie mają znaczenia.'
+            : status === 'brak-pliku' ? 'Nie udało się pobrać zdjęć. Połącz się z internetem i spróbuj ponownie.'
+              : 'Wpisujesz je raz w Safari i raz w aplikacji z ikony, bo pamiętają je osobno.'}
+        </p>
+      </form>
+    </details>
+  )
+}
+
+const Plus = () => <svg className="plus" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 7v10M7 12h10" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /></svg>
+
+function TorqueView({ torque }: { torque: Torque }) {
   return (
     <p className="torque">
       <b>{torque.ncm}<small> Ncm{torque.hand && ', ręcznie'}</small></b>
@@ -63,22 +94,28 @@ const ATTRS: { key: Attr; label: string; show: (v: string | number) => string }[
 const describe = (v: Variant) =>
   ATTRS.flatMap(({ key, show }) => (v[key] === undefined ? [] : [key === 'gh' ? `dziąsło ${show(v[key])}` : key === 'post' ? `trzon ${show(v[key])}` : show(v[key])])).join(', ')
 
+const Codes = ({ variants }: { variants: Variant[] }) => (
+  <ul className="codes">
+    {variants.map((v) => <li key={v.code ?? describe(v)}>{v.code && <b>{v.code}</b>}<span>{describe(v)}</span></li>)}
+  </ul>
+)
+
 const FILTER_FROM = 5 // przy krótszej liście wzrok jest szybszy niż filtr
 const LIST_MAX = 12
 
-export function Variants({ variants }: { variants: Variant[] }) {
+function Variants({ variants }: { variants: Variant[] }) {
   const [pick, setPick] = useState<Partial<Record<Attr, string | number>>>({})
   const matches = (v: Variant, skip?: Attr) => ATTRS.every(({ key }) => key === skip || pick[key] === undefined || v[key] === pick[key])
   const filters = variants.length < FILTER_FROM ? [] : ATTRS.map((a) => ({ ...a, values: [...new Set(variants.flatMap((v) => v[a.key] ?? []))].sort((x, y) => (typeof x === 'number' && typeof y === 'number' ? x - y : 0)) }))
     .filter((a) => a.values.length > 1 && (a.key !== 'kind' || a.values.length < 5))
   const shown = variants.filter((v) => matches(v))
   return (
-    <div className="variants">
+    <>
       {filters.map((a) => (
         <fieldset key={a.key}>
           <legend>{a.label}</legend>
           {a.values.map((value) => (
-            <button key={value} type="button" className="chip" aria-pressed={pick[a.key] === value}
+            <button key={value} type="button" className="pill" aria-pressed={pick[a.key] === value}
               disabled={!variants.some((v) => v[a.key] === value && matches(v, a.key))}
               onClick={() => setPick({ ...pick, [a.key]: pick[a.key] === value ? undefined : value })}>
               {a.show(value)}
@@ -86,18 +123,17 @@ export function Variants({ variants }: { variants: Variant[] }) {
           ))}
         </fieldset>
       ))}
-      {shown.length > LIST_MAX ? <p className="muted">{shown.length} wariantów. Zawęź wybór powyżej.</p> : (
-        <ul className="codes">
-          {shown.map((v) => <li key={v.code ?? describe(v)}>{v.code && <b>{v.code}</b>}<span>{describe(v)}</span></li>)}
-        </ul>
-      )}
-    </div>
+      {shown.length > LIST_MAX ? <p className="muted">{shown.length} wariantów. Zawęź wybór powyżej.</p> : <Codes variants={shown} />}
+    </>
   )
 }
 
+const INLINE = 2 // tyle kodów mieści się na karcie bez rozwijania
+
 export function PartCard({ part, system, children }: { part: Part; system: System; children?: ReactNode }) {
+  const inline = part.variants.length <= INLINE
   return (
-    <article className="part">
+    <article className="card part">
       <div className="part-top">
         <Photo id={part.photo} alt={part.name} />
         <div>
@@ -108,14 +144,18 @@ export function PartCard({ part, system, children }: { part: Part; system: Syste
       </div>
       {children}
       {part.warn && <p className="warn">{part.warn}</p>}
-      <Variants variants={part.variants} />
-      {part.notes && <ul className="notes">{part.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-      <p className="src">{sourceText(system, part.src)}</p>
+      {inline && <Codes variants={part.variants} />}
+      <details>
+        <summary>{inline ? 'Szczegóły' : 'Kody i szczegóły'}{!inline && <span className="count">{part.variants.length}</span>}<Plus /></summary>
+        {!inline && <Variants variants={part.variants} />}
+        {part.notes && <ul className="notes">{part.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+        <p className="src">{sourceText(system, part.src)}</p>
+      </details>
     </article>
   )
 }
 
 export function Unverified({ system }: { system: System }) {
   if (system.verified) return null
-  return <p className="warn banner">Dane do weryfikacji. Przed użyciem porównaj z katalogiem. <a href={`#/${system.id}/kontrola`}>Tabela kontrolna</a></p>
+  return <p className="warn">Dane do weryfikacji. Przed użyciem porównaj z katalogiem. <a href={`#/${system.id}/kontrola`}>Tabela kontrolna</a></p>
 }

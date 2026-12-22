@@ -2,13 +2,13 @@ import type { CSSProperties } from 'react'
 import { SYSTEMS } from './data/index.ts'
 import type { DrillStep, Part, Platform, Restoration, Role, Source, System, Variant } from './data/types.ts'
 
-export const RESTORATIONS: { key: Restoration; name: string; hint: string }[] = [
-  { key: 'przykrecana', name: 'Korona przykręcana', hint: 'Pojedynczy ząb na bazie tytanowej' },
-  { key: 'cementowana', name: 'Korona lub most cementowany', hint: 'Łączniki standardowe i indywidualne' },
-  { key: 'most', name: 'Most przykręcany, All-on-X', hint: 'Łączniki multi-unit, śruby mostu' },
-  { key: 'proteza', name: 'Proteza na zaczepach', hint: 'Zaczepy i wkładki retencyjne' },
-  { key: 'tymczasowa', name: 'Odbudowa tymczasowa', hint: 'Łączniki tymczasowe' },
-  { key: 'gojenie', name: 'Gojenie', hint: 'Śruby zamykające i gojące' },
+export const RESTORATIONS: { key: Restoration; name: string }[] = [
+  { key: 'przykrecana', name: 'Korona przykręcana' },
+  { key: 'cementowana', name: 'Korona lub most cementowany' },
+  { key: 'most', name: 'Most przykręcany, All‑on‑X' },
+  { key: 'proteza', name: 'Proteza na zaczepach' },
+  { key: 'tymczasowa', name: 'Odbudowa tymczasowa' },
+  { key: 'gojenie', name: 'Gojenie' },
 ]
 
 export const ROLES: { key: Role; name: string }[] = [
