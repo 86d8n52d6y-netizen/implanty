@@ -41,6 +41,8 @@ export interface Implant {
   lengths: [mm: number, code?: string][]
   notes?: string[]
   warn?: string
+  /** Gdy ta linia implantów ma w instrukcji własną sekwencję. */
+  drills?: { note: string; src: Source }
 }
 
 export interface DrillStep {

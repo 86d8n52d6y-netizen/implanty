@@ -351,7 +351,7 @@ const parts: Part[] = [
     id: 'tpc-titemp', role: 'lacznik', for: ['tymczasowa'],
     name: 'Łącznik tymczasowy tytanowy', orig: 'Conical Temporary Abutment', photo: 'tpc-titemp', torque: T20, src: ['prot', 9],
     notes: ['Można szlifować. Antyrotacyjny do korony, rotacyjny do mostu.', 'Zawiera śrubę (CAS).'],
-    warn: 'Nie do implantów krótkich 7,5 mm (instrukcja chirurgiczna, s. 30 PDF).',
+    warn: 'Nie do implantów krótkich 7,5 mm (instrukcja chirurgiczna, s. 30).',
     variants: [
       ...rows(N, ['kind', 'gh'], [['CNTEA', 'antyrotacyjny', 1.5], ['CNTEA3', 'antyrotacyjny', 3], ['CNTEA4', 'antyrotacyjny', 4], ['CNTNA', 'rotacyjny', 1.5], ['CNTNA3', 'rotacyjny', 3], ['CNTNA4', 'rotacyjny', 4]]),
       ...rows(R, ['kind', 'gh'], [['CRTEA', 'antyrotacyjny', 1.5], ['CRTEA3', 'antyrotacyjny', 3], ['CRTEA4', 'antyrotacyjny', 4], ['CRTNA', 'rotacyjny', 1.5], ['CRTNA3', 'rotacyjny', 3], ['CRTNA4', 'rotacyjny', 4]]),
@@ -406,8 +406,12 @@ const parts: Part[] = [
 const lens = (d: string, suffix = '', max = 18): Implant['lengths'] =>
   ([[9, '09'], [10.5, '10'], [12, '12'], [15, '15'], [18, '18']] as const).filter(([mm]) => mm <= max).map(([mm, c]) => [mm, `CTA${d}${c}${suffix}`])
 
-const ANTERIOR = 'Małe średnice są przeznaczone do odcinka przedniego, nie do bocznego (instrukcja chirurgiczna, s. 18 PDF).'
-const SHORT = ['Tylko gdy nie ma miejsca na dłuższy implant.', 'Wyłącznie obciążenie odroczone.']
+const ANTERIOR = 'Producent: implanty o małej średnicy tylko do odcinka przedniego. Nie podaje, od jakiej średnicy to liczy (instrukcja chirurgiczna, s. 18).'
+const SHORT: Pick<Implant, 'line' | 'notes' | 'drills'> = {
+  line: 'Short',
+  notes: ['Tylko gdy nie ma miejsca na dłuższy implant.', 'Wyłącznie obciążenie odroczone (instrukcja chirurgiczna, s. 26).'],
+  drills: { note: 'Producent rysuje sekwencję dla Ø5,2. Pozostałe średnice wynikają z kolorów w zestawie. Pilot TDS32PD ma na s. 10 opis 2,2/3,2 mm, a na rysunku ze s. 26 podpis 2.0.', src: ['chir', 26] },
+}
 
 const implants: Implant[] = [
   { key: '33', d: 3.3, platform: N, photo: 'tpc-i33', lengths: lens('33'), warn: ANTERIOR },
@@ -416,9 +420,9 @@ const implants: Implant[] = [
   { key: '42', d: 4.2, platform: R, photo: 'tpc-i42', lengths: lens('42') },
   { key: '46', d: 4.6, platform: R, photo: 'tpc-i46', lengths: lens('46') },
   { key: '52', d: 5.2, platform: R, photo: 'tpc-i52', lengths: lens('52', '', 15) },
-  { key: '42s', d: 4.2, platform: R, line: 'Short', photo: 'tpc-i42s', lengths: [[7.5, 'CTA4207']], notes: SHORT },
-  { key: '46s', d: 4.6, platform: R, line: 'Short', photo: 'tpc-i46s', lengths: [[7.5, 'CTA4607']], notes: SHORT },
-  { key: '52s', d: 5.2, platform: R, line: 'Short', photo: 'tpc-i52s', lengths: [[7.5, 'CTA5207']], notes: SHORT },
+  { key: '42s', d: 4.2, platform: R, photo: 'tpc-i42s', lengths: [[7.5, 'CTA4207']], ...SHORT },
+  { key: '46s', d: 4.6, platform: R, photo: 'tpc-i46s', lengths: [[7.5, 'CTA4607']], ...SHORT },
+  { key: '52s', d: 5.2, platform: R, photo: 'tpc-i52s', lengths: [[7.5, 'CTA5207']], ...SHORT },
 ]
 
 // Kolor pierścienia wiertła = średnica implantu (s. 9–10 PDF): fioletowy 3,3; żółty 3,8; pomarańczowy 4,2; zielony 4,6; biały 5,2.
@@ -466,7 +470,7 @@ export const tpc: System = {
     '46s': short('2,8/3,7', 'TDS37SB', '4,2', 'TDS42DB', '4,6', 'TDS46CB'),
     '52s': short('3,2/4,2', 'TDS42SB', '4,8', 'TDS48DB', '5,2', 'TDS52CB'),
   },
-  drillNote: 'Producent rysuje sekwencję dla Ø4,2 (krótkie: Ø5,2). Pozostałe średnice wynikają z jego reguły i kolorów wierteł. Dla Ø3,3 zestaw nie ma wiertła do kości miękkiej, więc jest tylko protokół konwencjonalny. Aby celowo zawęzić łoże w protokole konwencjonalnym, zatrzymaj się na wiertle o rozmiar mniejszym.',
+  drillNote: 'Producent rysuje sekwencję dla Ø4,2. Pozostałe średnice wynikają z jego reguły i kolorów wierteł. Dla Ø3,3 zestaw nie ma wiertła do kości miękkiej, więc jest tylko protokół konwencjonalny. Aby celowo zawęzić łoże w protokole konwencjonalnym, zatrzymaj się na wiertle o rozmiar mniejszym.',
   drillSrc: ['chir', 22],
   implantSrc: ['chir', 6],
   drillCodeSrc: ['chir', 9],
@@ -475,13 +479,13 @@ export const tpc: System = {
     { label: 'Limit mechaniczny', value: '117 Ncm', note: 'Granica wytrzymałości połączenia, a nie zalecany moment kliniczny. Zalecanego momentu instrukcja nie podaje.', platform: N, src: ['chir', 24] },
     { label: 'Limit mechaniczny', value: '136 Ncm', note: 'Granica wytrzymałości połączenia, a nie zalecany moment kliniczny. Zalecanego momentu instrukcja nie podaje.', platform: R, src: ['chir', 24] },
     { label: 'Poziom osadzenia', value: 'granica kości w strefie Laser-Lok', note: 'Strefa ma 1,8 mm. Przy nierównym wyrostku granica kość–tkanka miękka ma wypaść w jej obrębie.', src: ['chir', 20] },
-    { label: 'Klucz do implantu', value: 'czarny pierścień', note: 'CNIDH11 / CNIDH18 na kątnicę, CNIDR11 / CNIDR18 na klucz.', platform: N, src: ['chir', 12] },
-    { label: 'Klucz do implantu', value: 'żółty pierścień', note: 'CRIDH11 / CRIDH18 na kątnicę, CRIDR11 / CRIDR18 na klucz.', platform: R, src: ['chir', 13] },
+    { label: 'Klucz do implantu', value: 'oznaczony na czarno', note: 'CNIDH11 / CNIDH18 na kątnicę, CNIDR11 / CNIDR18 na klucz (kody: s. 12).', platform: N, src: ['chir', 24] },
+    { label: 'Klucz do implantu', value: 'oznaczony na żółto', note: 'CRIDH11 / CRIDH18 na kątnicę, CRIDR11 / CRIDR18 na klucz (kody: s. 13).', platform: R, src: ['chir', 24] },
     { label: 'Ustawienie', value: 'rowek przedsionkowo', note: 'Kropka na kluczu pokazuje rowek; jeden z sześciu rowków ma patrzeć w stronę przedsionka.', src: ['chir', 25] },
   ],
   cautions: [
     { text: 'Duży opór przy wkręcaniu: cofnij implant i wprowadź ponownie. Jeśli nie użyto wiertła do kości gęstej, wykręć implant i popraw nim łoże.', src: ['chir', 25] },
-    { text: 'Obciążenie natychmiastowe tylko bez kontaktu w zwarciu albo przy zblokowaniu kilku implantów.', src: ['chir', 18] },
+    { text: 'Obciążenie natychmiastowe tylko bez kontaktu w zwarciu albo przy zblokowaniu kilku implantów. Implantów Short nie wolno obciążać natychmiast.', src: ['chir', 18] },
     { text: 'Stałe chłodzenie jałową solą. Wiertła wymieniaj po 12–20 łożach.', src: ['chir', 18] },
   ],
   verified: null,

@@ -223,8 +223,8 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
                 </li>
               ))}
             </ol>
-            <p className="muted">{system.drillNote}</p>
-            <p className="src">{sourceText(system, system.drillSrc)}</p>
+            <p className="muted">{implant.drills?.note ?? system.drillNote}</p>
+            <p className="src">{sourceText(system, implant.drills?.src ?? system.drillSrc)}</p>
           </>
         )}
         {implant && (
