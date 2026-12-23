@@ -16,7 +16,7 @@ export async function decrypt(buf: ArrayBuffer, password: string): Promise<Recor
   return JSON.parse(new TextDecoder().decode(plain))
 }
 
-/** Hasło ma postać xxxx-xxxx-…; kreski, spacje i wielkość liter przy przepisywaniu nie mają znaczenia. */
+/** Sprowadza hasło do postaci xxxx-xxxx-…: liczą się tylko litery a–z i cyfry, bez wielkości liter. Tak samo robi scripts/pack-photos.mjs. */
 export const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '').match(/.{1,4}/g)?.join('-') ?? ''
 
 export async function unlock(typed: string) {
