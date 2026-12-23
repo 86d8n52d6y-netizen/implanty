@@ -158,8 +158,8 @@ legend { padding: 0; margin-bottom: .35rem; font-size: .88rem; color: var(--mute
 .next > .notes, .next > .warn { margin: 1rem .5rem 0; }
 .next > .warn { margin-inline: 0; }
 .code { margin-left: .4rem; color: var(--muted); }
-.protocols a { min-height: 64px; text-decoration: none; }
-.protocols a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.protocols { display: flex; flex-wrap: wrap; } /* każdy rząd wypełniony, ile by kafli nie weszło */
+.protocols a { flex: 1 1 9.5rem; min-height: 64px; text-decoration: none; }
 .protocols b, .protocols small { display: block; }
 .protocols b { font-size: 1.1rem; letter-spacing: -.02em; }
 .protocols small { color: var(--muted); }

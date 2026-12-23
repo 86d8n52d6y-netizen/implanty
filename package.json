@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "wzorce:zatwierdz": "mkdir -p e2e/wzorce && mv wzorce-oczekujace/*.png e2e/wzorce/ && ls e2e/wzorce",
     "check:codes": "node scripts/check-codes.mjs",
     "photos": "node scripts/pack-photos.mjs"
   },

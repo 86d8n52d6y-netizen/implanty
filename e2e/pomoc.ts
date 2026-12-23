@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { pack } from '../scripts/pack.mjs'
 
 /** Metoda z Gabinetu: błąd w konsoli, wyjątek albo HTTP ≥ 400 w dowolnym teście to FAIL. */
 export const test = base.extend<{ bledy: string[] }>({
@@ -11,6 +12,15 @@ export const test = base.extend<{ bledy: string[] }>({
     expect(list).toEqual([])
   }, { auto: true }],
 })
+
+export const show = async (page: Page, path: string) => {
+  await page.goto(`./#/${path}`)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+
+export const PASSWORD = 'test-owe2-hasl'
+/** Podstawia paczkę zdjęć z hasłem testowym. Wymaga `serviceWorkers: 'block'`. */
+export const testPack = (page: Page, files: Record<string, string>) => page.route('**/photos.bin', async (r) => r.fulfill({ body: Buffer.from(await pack(files, PASSWORD)) }))
 
 /** Naruszenia reguł układu na otwartym ekranie. Że reguły coś wykrywają, dowodzi test „kontrola reguł”. */
 export const layout = (page: Page) => page.evaluate(() => {

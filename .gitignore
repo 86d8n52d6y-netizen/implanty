@@ -31,3 +31,4 @@ dist-ssr
 # Testy
 test-results/
 playwright-report/
+wzorce-oczekujace/

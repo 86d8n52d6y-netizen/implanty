@@ -1,14 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 import { preview } from 'vite'
-import { pack } from '../scripts/pack.mjs'
 import { SYSTEMS } from '../src/data/index.ts'
-import { layout, test } from './pomoc.ts'
+import { layout, show, test, testPack } from './pomoc.ts'
 
-const PASSWORD = 'test-owe2-hasl'
 // Paczka testowa z jednym pikselem: prawdziwe hasło nie jest potrzebne ani tu, ani w CI.
 const PIXEL = 'UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='
-const testPack = (page: Page) => page.route('**/photos.bin', async (r) => r.fulfill({ body: Buffer.from(await pack({ 'tpc-i42': PIXEL, 'tpc-tibase': PIXEL }, PASSWORD)) }))
 
 const axe = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
@@ -56,7 +53,7 @@ test('szukanie po kodzie', async ({ page }) => {
 test.describe('zdjęcia', () => {
   test.use({ serviceWorkers: 'block' }) // żeby podmiana paczki działała
   test('złe hasło, dobre hasło, pamięć po odświeżeniu', async ({ page }) => {
-    await testPack(page)
+    await testPack(page, { 'tpc-i42': PIXEL, 'tpc-tibase': PIXEL })
     await page.goto('./')
     await page.getByLabel('Hasło do zdjęć').fill('zle')
     await page.getByRole('button', { name: 'Pokaż' }).click()
@@ -148,10 +145,6 @@ const SIZES = [
   // 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; 320 px to też powiększenie 400% na komputerze.
   { width: 0, px: 17 }, { width: 0, px: 23 }, { width: 320, px: 17 }, { width: 768, px: 17 }, { width: 1440, px: 17 },
 ]
-const show = async (page: Page, path: string) => {
-  await page.goto(`./#/${path}`)
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-}
 
 for (const [name, paths] of Object.entries(SCREENS)) {
   test(`${name}: układ na telefonie, tablecie i komputerze`, async ({ page }) => {
