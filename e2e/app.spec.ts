@@ -1,6 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { preview } from 'vite'
 import { pack } from '../scripts/pack.mjs'
+import { SYSTEMS } from '../src/data/index.ts'
+import { layout, test } from './pomoc.ts'
 
 const PASSWORD = 'test-owe2-hasl'
 // Paczka testowa z jednym pikselem: prawdziwe hasło nie jest potrzebne ani tu, ani w CI.
@@ -70,16 +73,21 @@ test.describe('zdjęcia', () => {
   })
 })
 
-test('działa bez internetu', async ({ page, context, browserName }) => {
-  test.skip(browserName === 'webkit', 'Playwright WebKit nie obsługuje trybu offline z service workerem')
-  await page.goto('./')
+// Wyłączony serwer zamiast trybu offline: działa tak samo w Chrome i w WebKit, więc iPhone nie jest pominięty.
+test('działa bez internetu', async ({ page, bledy }) => {
+  const server = await preview({ preview: { port: 4300 + test.info().workerIndex }, logLevel: 'silent' })
+  const url = server.resolvedUrls!.local[0]
+  await page.goto(url)
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.reload()
-  await context.setOffline(true)
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await server.close()
+  expect(await fetch(url).then(() => 'serwer działa', () => 'serwer wyłączony')).toBe('serwer wyłączony')
   await page.reload()
   await page.getByRole('link', { name: /Tapered Pro Conical/ }).click()
   await expect(page.getByRole('heading', { name: 'Średnica implantu' })).toBeVisible()
   expect(await page.evaluate(async () => (await fetch('photos.bin')).ok)).toBe(true)
+  expect(bledy).toEqual([])
 })
 
 test('pasek pod kciukiem przenosi do działu', async ({ page }) => {
@@ -114,6 +122,8 @@ test('Neodent: bez pytania o średnicę, prosty 32 i kątowy 20 Ncm; Ø6,0 bez k
   await axe(page)
   await page.getByRole('link', { name: /Most przykręcany/ }).click()
   const card = (name: string) => page.getByRole('article').filter({ has: page.getByRole('heading', { name, exact: true }) })
+  await expect(card('Scanbody na Mini Conical').locator('.torque')).toHaveText('Ręcznieśrubokręt Neo z uchwytem ręcznym')
+  await expect(page.getByRole('region', { name: 'Momenty dokręcania' })).toContainText(/Ręcznie.*Scanbody na implant/)
   await expect(card('Mini Conical prosty').locator('.torque')).toContainText('32 Ncmśrubokręt sześciokątny')
   await expect(card('Mini Conical kątowy 17° i 30°').locator('.torque')).toContainText('20 Ncmśrubokręt Neo')
   await axe(page)
@@ -134,14 +144,81 @@ const SCREENS = {
   ev: ['ev/p/54', 'ev/ch/54/bardzo-gesta', 'ev/kontrola', 'ev/p/30/proteza', ...RESULTS.map((r) => `ev/p/54/${r}`)],
   neo: ['neo/p', 'neo/p/60', 'neo/ch/50/gesta', 'neo/ch/70/miekka', 'neo/kontrola', ...RESULTS.map((r) => `neo/p/gm/${r}`)],
 }
-for (const [name, paths] of Object.entries(SCREENS)) test(`${name}: każdy ekran mieści się na szerokość, także przy powiększonym tekście`, async ({ page }) => {
-  // Verdana: szeroki krój, zapas na inne telefony. 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; przeglądarka testowa ma mniejszy.
-  for (const px of [17, 23]) for (const path of paths) {
-    await page.goto(`./#/${path}`)
-    await page.addStyleTag({ content: `html { font-size: ${px}px !important } body { font-family: Verdana, sans-serif !important }` })
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true }))
-    const wide = await page.evaluate(() => [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => `${e.tagName}.${e.className} ${e.textContent?.slice(0, 40)}`))
-    expect(wide, `${path} ${px}px`).toEqual([])
+const SIZES = [
+  // 17 px to domyślny tekst iPhone'a, 23 px największy zwykły; 320 px to też powiększenie 400% na komputerze.
+  { width: 0, px: 17 }, { width: 0, px: 23 }, { width: 320, px: 17 }, { width: 768, px: 17 }, { width: 1440, px: 17 },
+]
+const show = async (page: Page, path: string) => {
+  await page.goto(`./#/${path}`)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+}
+
+for (const [name, paths] of Object.entries(SCREENS)) {
+  test(`${name}: układ na telefonie, tablecie i komputerze`, async ({ page }) => {
+    test.slow()
+    const phone = page.viewportSize()!
+    for (const { width, px } of SIZES) {
+      await page.setViewportSize({ width: width || phone.width, height: phone.height })
+      for (const path of paths) {
+        await show(page, path)
+        // Verdana: szeroki krój, zapas na inne telefony.
+        await page.addStyleTag({ content: `html { font-size: ${px}px !important } body { font-family: Verdana, sans-serif !important } *, ::details-content { transition: none !important }` })
+        await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true }))
+        expect.soft(await layout(page), `${path || 'start'}, ${width || 'telefon'}, tekst ${px}px`).toEqual([])
+      }
+    }
+  })
+
+  test(`${name}: dostępność każdego ekranu, jasny i ciemny`, async ({ page }) => {
+    test.slow()
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      for (const path of paths) { await show(page, path); await axe(page) }
+    }
+  })
+}
+
+test('kontrola reguł: celowo zepsuta strona zgłasza każdy rodzaj błędu', async ({ page }) => {
+  await page.setContent(`<meta name="viewport" content="width=device-width"><div id="root">
+    <p style="width:3000px">za szeroki</p><p style="width:60px;overflow:hidden;white-space:nowrap">tekst obcięty w połowie</p>
+    <button style="height:20px">mały</button><div><div>pierwszy</div><div style="margin-top:-12px">drugi</div></div></div>`)
+  const found = await layout(page)
+  for (const rule of ['poza ekranem', 'obcięte', 'cel poniżej 44 px', 'nachodzi']) expect(found.filter((f) => f.startsWith(rule)), rule).not.toEqual([])
+})
+
+// Oczekiwane wartości test składa sam z danych, bez funkcji aplikacji, i porównuje z tym, co widać na ekranie.
+for (const s of SYSTEMS) test(`${s.id}: na ekranie jest dokładnie to, co w danych`, async ({ page }) => {
+  test.slow()
+  for (const i of s.implants) {
+    if (i.lengths.length === 0 || s.platforms.length > 1) for (const r of RESULTS) {
+      await show(page, `${s.id}/p/${i.key}/${r}`)
+      const want = s.gaps?.some((g) => g.platform === i.platform && g.restoration === r) ? [] : s.parts
+        .filter((p) => (p.for as string[]).includes(r) && p.variants.some((v) => !v.p || v.p === i.platform))
+        .map((p) => `${p.name} | ${!p.torque ? '' : p.torque.ncm ? `${p.torque.ncm} Ncm${p.torque.hand ? ', ręcznie' : ''}` : p.torque.hand ? 'Ręcznie' : 'Bez śruby'} | ${p.torque?.driver ?? ''}`)
+      const got = await page.getByRole('article').evaluateAll((l) => l.map((a) => `${a.querySelector('h3')!.textContent} | ${a.querySelector('.torque b')?.textContent ?? ''} | ${a.querySelector('.torque span')?.textContent ?? ''}`))
+      expect(got.sort(), `${i.key} ${r}`).toEqual(want.sort())
+    }
+    for (const [k, steps] of Object.entries(s.drills[i.key] ?? {})) {
+      await show(page, `${s.id}/ch/${i.key}/${k}`)
+      const got = await page.locator('.steps li').allTextContents()
+      expect(got.length, `${i.key} ${k}`).toBe(steps.length)
+      steps.forEach((d, n) => { expect(got[n]).toContain(d.name); expect(got[n]).toContain(d.rpm); if (d.code) expect(got[n]).toContain(d.code) })
+    }
+  }
+})
+
+test('nieznany adres nie psuje aplikacji', async ({ page }) => {
+  for (const [path, title] of [['xyz', 'Implanty'], ['tpc/p/99/most', 'Tapered Pro Conical'], ['ev/ch/54/xyz', 'PrimeTaper EV'], ['neo/p/gm/xyz', 'Helix GM']]) {
+    await show(page, path)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+  }
+})
+
+test('ostatnia karta nie chowa się pod dolnym paskiem', async ({ page }) => {
+  for (const path of ['tpc/p/42/most', 'neo/ch/43/gesta']) {
+    await show(page, path)
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+    const last = (await page.locator('main .card').last().boundingBox())!, dock = (await page.locator('.dock').boundingBox())!
+    expect(last.y + last.height, path).toBeLessThanOrEqual(dock.y)
   }
 })

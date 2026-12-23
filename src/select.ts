@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { SYSTEMS } from './data/index.ts'
-import type { DrillStep, Part, Platform, Restoration, Role, Source, System, Variant } from './data/types.ts'
+import type { DrillStep, Part, Platform, Restoration, Role, Source, System, Torque, Variant } from './data/types.ts'
 
 export const RESTORATIONS: { key: Restoration; name: string }[] = [
   { key: 'przykrecana', name: 'Korona przykręcana' },
@@ -56,6 +56,8 @@ export function findCode(text: string, systems = SYSTEMS): Hit[] {
   return hits.filter((h) => rank(h) < 3).sort((a, b) => rank(a) - rank(b)).slice(0, 12)
 }
 
+/** Moment na ekranie: duży napis i dopisek obok. */
+export const tighten = ({ ncm, hand }: Torque) => (ncm ? [ncm, hand ? 'Ncm, ręcznie' : 'Ncm'] : [hand ? 'Ręcznie' : 'Bez śruby'])
 export const mm = (n: number) => String(n).replace('.', ',')
 export const implantName = (i: System['implants'][number]) => i.name ?? `Ø${mm(i.d)}${i.line ? ` ${i.line}` : ''}`
 export const sourceText = (system: System, [doc, page]: Source) => `${system.docs[doc]}, s.\u00a0${page}`

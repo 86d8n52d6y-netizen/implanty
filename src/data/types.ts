@@ -16,8 +16,11 @@ export interface Variant {
 /** [klucz dokumentu, numer strony w pliku PDF] */
 export type Source = readonly [doc: string, page: number]
 
-/** Moment dokładnie tak, jak podaje producent. `hand` = dokręcanie ręczne, `src` = gdy moment jest w innym miejscu niż kody. */
-export interface Torque { ncm: string; hand?: boolean; driver: string; src?: Source }
+/**
+ * Moment dokładnie tak, jak podaje producent. `hand` = dokręcanie ręczne, `src` = gdy moment jest w innym miejscu niż kody.
+ * Bez `ncm`: producent nie podaje liczby (`hand`) albo część się nakłada, bez śruby (bez `hand`).
+ */
+export interface Torque { ncm?: string; hand?: boolean; driver: string; src?: Source }
 
 export interface Part {
   id: string
