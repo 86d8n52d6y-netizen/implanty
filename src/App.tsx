@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { SYSTEMS } from './data/index.ts'
 import type { Implant, System } from './data/types.ts'
 import { addRecent, readRecent } from './recent.ts'
-import { drillsFor, findCode, implantName, mm, partsFor, RESTORATIONS, ROLES, sourceText, systemById, tint } from './select.ts'
+import { drillsFor, findCode, implantName, mm, partsFor, RESTORATIONS, ROLES, sourceText, systemById, tighten, tint } from './select.ts'
 import { Header, Img, PartCard, Photo, PhotoLock, Unverified } from './ui.tsx'
 
 const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l) }, () => location.hash)
@@ -136,7 +136,7 @@ function Result({ system, implant, restoration }: { system: System; implant: Imp
   const roles = ROLES.filter((r) => parts.some((p) => p.role === r.key))
   const color = platform?.color ?? 'transparent'
   useEffect(() => addRecent({ hash: location.hash, title: restoration.name, sub, color }), [restoration, sub, color])
-  const torques = Object.entries(Object.groupBy(parts.filter((p) => p.torque && p.role !== 'lab'), (p) => `${p.torque!.ncm}${p.torque!.hand ? ' ręcznie' : ''}`)) as [string, typeof parts][]
+  const torques = Object.entries(Object.groupBy(parts.filter((p) => (p.torque?.ncm || p.torque?.hand) && p.role !== 'lab'), (p) => `${p.torque!.ncm ?? ''}${p.torque!.hand ? ' ręcznie' : ''}`)) as [string, typeof parts][]
   return (
     <>
       <Header title={restoration.name} back={`#/${system.id}/p/${implant.key}`} platform={platform} chip={chipOf(implant, system.name)} />
@@ -148,7 +148,10 @@ function Result({ system, implant, restoration }: { system: System; implant: Imp
         {torques.length > 0 && (
           <section className="card torques" aria-label="Momenty dokręcania">
             <dl>
-              {torques.map(([key, list]) => <div key={key}><dt>{list[0].torque!.ncm}<small>Ncm{list[0].torque!.hand && ', ręcznie'}</small></dt><dd>{list.map((p) => p.name).join(', ')}</dd></div>)}
+              {torques.map(([key, list]) => {
+                const [big, unit] = tighten(list[0].torque!)
+                return <div key={key}><dt className={unit ? undefined : 'word'}>{big}{unit && <small>{unit}</small>}</dt><dd>{list.map((p) => p.name).join(', ')}</dd></div>
+              })}
             </dl>
           </section>
         )}
@@ -244,7 +247,7 @@ function Control({ system }: { system: System }) {
               {system.parts.map((p) => (
                 <tr key={p.id}>
                   <th scope="row">{p.name}<small lang="en">{p.orig}</small><small>{sourceText(system, p.src)}</small></th>
-                  <td>{p.torque ? <><b>{p.torque.ncm} Ncm{p.torque.hand && ' ręcznie'}</b><small>{p.torque.driver}</small>{p.torque.src && <small>{sourceText(system, p.torque.src)}</small>}</> : <small>nie podano</small>}</td>
+                  <td>{p.torque ? <><b>{tighten(p.torque).join(' ')}</b><small>{p.torque.driver}</small>{p.torque.src && <small>{sourceText(system, p.torque.src)}</small>}</> : <small>nie podano</small>}</td>
                 </tr>
               ))}
             </tbody>

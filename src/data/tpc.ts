@@ -1,6 +1,7 @@
 import { rows, type DrillStep, type Implant, type Part, type System, type Torque } from './types.ts'
 
-// Źródła: „prot” = BioHorizons_TPC_Prosthetic_Catalog.pdf (L02092 REV I), „chir” = BioHorizons_TPC_Surgical_Manual_Catalog.pdf.
+// Źródła: „prot” = BioHorizons_TPC_Prosthetic_Catalog.pdf (L02092 REV I), „chir” = BioHorizons_TPC_Surgical_Manual_Catalog.pdf,
+// „pro” = BioHorizons_Prosthetic_Solutions_2026.pdf (L02008 REV O, 08.2026), „loc” = LOCATOR_scanbody_instrukcja.pdf (Zest L9802-ZD Rev. C).
 // Numery stron to strony pliku PDF. Tabele odczytane z obrazu stron, nie z samego tekstu.
 const N = 'Narrow'
 const R = 'Regular'
@@ -25,13 +26,14 @@ const parts: Part[] = [
   },
   {
     id: 'tpc-mu-scanbody', role: 'skan', for: ['most'],
-    name: 'Scanbody na multi-unit', orig: 'Multi-unit Titanium scan body', photo: 'tpc-mu-scanbody', src: ['prot', 20],
-    notes: ['Skan na poziomie łącznika.', 'Katalog nie podaje momentu dokręcania.'],
+    name: 'Scanbody na multi-unit', orig: 'Multi-unit Titanium scan body', photo: 'tpc-mu-scanbody', torque: { ...T15, src: ['pro', 24] }, src: ['prot', 20],
+    notes: ['Skan na poziomie łącznika.', 'Katalog TPC nie podaje momentu, podaje go ogólny katalog protetyczny BioHorizons z 2026 r.'],
     variants: [{ code: 'PXMUTSB' }],
   },
   {
     id: 'tpc-loc-scanbody', role: 'skan', for: ['proteza'],
-    name: 'Scanbody na LOCATOR', orig: 'LOCATOR Scan Body', photo: 'tpc-loc-scanbody', src: ['prot', 16],
+    name: 'Scanbody na LOCATOR', orig: 'LOCATOR Scan Body', photo: 'tpc-loc-scanbody', torque: { driver: 'nakładany na zaczep', src: ['loc', 1] }, src: ['prot', 16],
+    notes: ['Przed skanem sprawdź, czy mocno trzyma się zaczepu.'],
     variants: [{ code: 'LSB-2', kind: '2 szt.' }, { code: 'LSB-4', kind: '4 szt.' }, { code: 'LSB-10', kind: '10 szt.' }],
   },
 
@@ -445,7 +447,7 @@ export const tpc: System = {
   name: 'Tapered Pro Conical',
   maker: 'BioHorizons',
   photo: 'tpc-i42',
-  docs: { prot: 'Katalog protetyczny TPC', chir: 'Instrukcja chirurgiczna TPC' },
+  docs: { prot: 'Katalog protetyczny TPC', chir: 'Instrukcja chirurgiczna TPC', pro: 'Katalog protetyczny BioHorizons 2026', loc: 'Instrukcja scanbody LOCATOR' },
   platforms: [
     { key: N, color: '#a7abb0', ink: '#14151a', hint: 'Szara śruba zamykająca, szare wnętrze' },
     { key: R, color: '#ffdf3d', ink: '#14151a', hint: 'Żółta śruba zamykająca, żółte wnętrze' },

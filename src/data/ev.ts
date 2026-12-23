@@ -1,7 +1,8 @@
 import { rows, type DrillStep, type Implant, type Part, type Source, type System, type Torque } from './types.ts'
 
 // Źródła: „kat” = EV_Prosthetics_Catalog.pdf (32672075-USX-2109), „pod” = EV_Prosthetics_Manual.pdf (32671924-USX-2403),
-// „chir” = PrimeTaper_Surgical_Manual_Catalog.pdf (32672215-USX-US-2109).
+// „chir” = PrimeTaper_Surgical_Manual_Catalog.pdf (32672215-USX-US-2109),
+// „flo” = Atlantis_IO_FLO_instrukcja_PL.pdf (4219, 04.2024), „flos” = Atlantis_IO_FLO-S_instrukcja_PL.pdf (2663, 03.2020).
 // Numery stron to strony pliku PDF. Tabele i protokoły odczytane z obrazu stron, nie z samego tekstu.
 const XS = 'XS'
 const S = 'S'
@@ -23,15 +24,15 @@ const parts: Part[] = [
   // ---------- skan ----------
   {
     id: 'ev-ioflo', role: 'skan', for: ['przykrecana', 'cementowana', 'tymczasowa'],
-    name: 'Scanbody na implant', orig: 'Atlantis IO FLO', photo: 'ev-ioflo', src: ['kat', 22],
-    notes: ['Skan w ustach. Do łączników Atlantis i do TitaniumBase.', 'Zakładany Hex Driverem. Momentu katalog nie podaje.', 'TitaniumBase projektuje się z biblioteki 3Shape lub exocad ze strony producenta.'],
+    name: 'Scanbody na implant', orig: 'Atlantis IO FLO', photo: 'ev-ioflo', torque: { hand: true, driver: `${HEX}, lekka siła palców`, src: ['flo', 1] }, src: ['kat', 22],
+    notes: ['Skan w ustach. Do łączników Atlantis i do TitaniumBase.', 'Producent nie podaje liczby Ncm. Gdy nie masz pewności, że dobrze siedzi, zrób zdjęcie RTG.', 'TitaniumBase projektuje się z biblioteki 3Shape lub exocad ze strony producenta.'],
     variants: [{ code: '35243', p: XS, kind: 'IO P-01' }, { code: '35244', p: S, kind: 'IO P-02' }, { code: '35245', p: M, kind: 'IO P-03' }, { code: '35246', p: L, kind: 'IO P-04' }],
   },
   {
     id: 'ev-ioflos', role: 'skan', for: ['most'],
-    name: 'Scanbody do konstrukcji Atlantis', orig: 'Atlantis IO FLO-S', photo: 'ev-ioflos', src: ['kat', 22],
+    name: 'Scanbody do konstrukcji Atlantis', orig: 'Atlantis IO FLO-S', photo: 'ev-ioflos', torque: { hand: true, driver: 'lekka siła palców', src: ['flos', 1] }, src: ['kat', 22],
     warn: 'To kody na poziomie implantu. Według podręcznika (s. 11) IO FLO-S służy też do skanu MultiBase, ale kodu tej wersji katalogi nie podają.',
-    notes: ['W ustach tylko wersja z napisem IO. Bez napisu wyłącznie do skanu modelu.', 'Momentu katalog nie podaje.'],
+    notes: ['W ustach tylko wersja z napisem IO. Bez napisu wyłącznie do skanu modelu.', 'Producent nie podaje liczby Ncm. Między scanbody a implantem nie może być szczeliny.'],
     variants: [{ code: '68020018', p: XS, kind: 'A04K' }, { code: '68020019', p: S, kind: 'A04L' }, { code: '68020020', p: M, kind: 'A04M' }, { code: '68020021', p: L, kind: 'A04N' }],
   },
 
@@ -349,7 +350,7 @@ export const ev: System = {
   name: 'PrimeTaper EV',
   maker: 'Dentsply Sirona',
   photo: 'ev-i42',
-  docs: { kat: 'Katalog protetyczny EV', pod: 'Podręcznik protetyczny EV', chir: 'Instrukcja chirurgiczna PrimeTaper' },
+  docs: { kat: 'Katalog protetyczny EV', pod: 'Podręcznik protetyczny EV', chir: 'Instrukcja chirurgiczna PrimeTaper', flo: 'Instrukcja Atlantis IO FLO', flos: 'Instrukcja Atlantis IO FLO-S' },
   platforms: [
     { key: XS, color: '#1fa58f', ink: '#14151a', hint: 'Kolor zielony' },
     { key: S, color: '#c77dbd', ink: '#14151a', hint: 'Kolor fioletowy' },

@@ -14,6 +14,8 @@ const pod = (page: number): Source => ['pod', page]
 const t20 = (page: number, driver = NEO): Torque => ({ ncm: '20', driver, src: pod(page) })
 const t10 = (src: Source): Torque => ({ ncm: '10', driver: NEO, src })
 const hand10: Torque = { ncm: 'maks. 10', hand: true, driver: 'ręczny śrubokręt Neo' }
+const byHand = (page: number): Torque => ({ hand: true, driver: 'śrubokręt Neo z uchwytem ręcznym', src: kat(page) })
+const PUSH: Torque = { driver: 'nakładany na łącznik' }
 
 const GH = [0.8, 1.5, 2.5, 3.5, 4.5, 5.5]
 /** Wiersz tabeli z katalogu: kolejne wysokości dziąsłowe, kolejne kody. */
@@ -28,40 +30,40 @@ const parts: Part[] = [
   // ---------- skan ----------
   {
     id: 'neo-scan', role: 'skan', for: ['przykrecana', 'cementowana', 'most', 'tymczasowa'],
-    name: 'Scanbody na implant', orig: 'GM Implant Intraoral Scanbody', photo: 'neo-scan', src: kat(127),
-    notes: ['Tytanowy, do skanu w ustach i na modelu.', 'Dokręcany ręcznie śrubokrętem Neo. Momentu producent nie podaje.', 'Płaska powierzchnia w stronę jamy ustnej (podręcznik, s. 15).', 'W sklepie producenta jest też 108.183, jałowy scanbody z PEEK. W programie wybierz bibliotekę tego scanbody, którego używasz.'],
+    name: 'Scanbody na implant', orig: 'GM Implant Intraoral Scanbody', photo: 'neo-scan', torque: byHand(48), src: kat(127),
+    notes: ['Tytanowy, do skanu w ustach i na modelu.', 'Producent nie podaje liczby Ncm.', 'Płaska powierzchnia w stronę jamy ustnej (podręcznik, s. 15).', 'W sklepie producenta jest też 108.183, jałowy scanbody z PEEK. W programie wybierz bibliotekę tego scanbody, którego używasz.'],
     variants: [{ code: '108.207' }],
   },
   {
     id: 'neo-scan-mini', role: 'skan', for: ['most'],
-    name: 'Scanbody na Mini Conical', orig: 'Mini Conical Abutment Scanbody', photo: 'neo-scan-mini', src: kat(39),
-    notes: ['Do skanu w ustach i na modelu. Dokręcany ręcznie śrubokrętem Neo.'],
+    name: 'Scanbody na Mini Conical', orig: 'Mini Conical Abutment Scanbody', photo: 'neo-scan-mini', torque: byHand(39), src: kat(39),
+    notes: ['Do skanu w ustach i na modelu. Producent nie podaje liczby Ncm.'],
     variants: [{ code: '108.218' }],
   },
   {
     id: 'neo-scan-micro', role: 'skan', for: ['przykrecana', 'most'],
-    name: 'Scanbody na Micro', orig: 'Micro Abutment Scanbody', photo: 'neo-scan-micro', src: kat(40),
-    notes: ['Do skanu w ustach i na modelu. Dokręcany ręcznie śrubokrętem Neo.'],
+    name: 'Scanbody na Micro', orig: 'Micro Abutment Scanbody', photo: 'neo-scan-micro', torque: byHand(40), src: kat(40),
+    notes: ['Do skanu w ustach i na modelu. Producent nie podaje liczby Ncm.'],
     variants: [{ code: '108.219' }],
   },
   {
     id: 'neo-scan-abut', role: 'skan', for: ['przykrecana'],
-    name: 'Scanbody na GM Abutment', orig: 'Abutment Scanbody', photo: 'neo-scan-abut', src: kat(38),
-    notes: ['Do skanu w ustach i na modelu. Dokręcany ręcznie śrubokrętem Neo.'],
+    name: 'Scanbody na GM Abutment', orig: 'Abutment Scanbody', photo: 'neo-scan-abut', torque: byHand(38), src: kat(38),
+    notes: ['Do skanu w ustach i na modelu. Producent nie podaje liczby Ncm.'],
     variants: [{ code: '108.220' }],
   },
   {
     id: 'neo-scan-uni', role: 'skan', for: ['cementowana'],
-    name: 'Scanbody na łącznik uniwersalny', orig: 'Universal Abutment Intraoral Scanbody', photo: 'neo-scan-uni', src: kat(42),
-    notes: ['Średnica i wysokość jak w łączniku.'],
+    name: 'Scanbody na łącznik uniwersalny', orig: 'Universal Abutment Intraoral Scanbody', photo: 'neo-scan-uni', torque: PUSH, src: kat(42),
+    notes: ['Średnica i wysokość jak w łączniku.', 'Bez śruby: katalog nie przypisuje mu śrubokręta.'],
     variants: [{ code: '108.143', d: 3.3, post: 4 }, { code: '108.145', d: 4.5, post: 4 }, { code: '108.144', d: 3.3, post: 6 }, { code: '108.146', d: 4.5, post: 6 }],
   },
 
   {
     id: 'neo-scan-od', role: 'skan', for: ['proteza'],
-    name: 'Scanbody na zaczep', orig: 'Novaloc Scanbody', photo: 'neo-scan-od', src: ['usa', 17],
+    name: 'Scanbody na zaczep', orig: 'Novaloc Scanbody', photo: 'neo-scan-od', torque: { driver: 'nakładany na zaczep' }, src: ['usa', 17],
     warn: 'Sprawdź przed zamówieniem: kod jest tylko w katalogu USA 2026.',
-    notes: ['Na zaczep Novaloc i na nakładkę Mini Conical.'],
+    notes: ['Na zaczep Novaloc i na nakładkę Mini Conical.', 'Bez śruby: katalog nie przypisuje mu śrubokręta.'],
     variants: [{ code: '2010.726-NOV', kind: '4 szt.' }, { code: '2010.727-NOV', kind: '10 szt.' }],
   },
 
@@ -176,20 +178,20 @@ const parts: Part[] = [
   // ---------- osłony na łączniki ----------
   {
     id: 'neo-cap-mini', role: 'gojenie', for: ['most'],
-    name: 'Osłona na Mini Conical', orig: 'Neo Mini Conical Abutment Protection Cylinder', photo: 'neo-cap-mini', src: kat(39),
-    notes: ['Dokręcana ręcznie śrubokrętem Neo.'],
+    name: 'Osłona na Mini Conical', orig: 'Neo Mini Conical Abutment Protection Cylinder', photo: 'neo-cap-mini', torque: byHand(39), src: kat(39),
+    notes: ['Producent nie podaje liczby Ncm.'],
     variants: [{ code: '106.268' }],
   },
   {
     id: 'neo-cap-micro', role: 'gojenie', for: ['przykrecana', 'most'],
-    name: 'Osłona na Micro', orig: 'Neo Micro Abutment Protection Cylinder', photo: 'neo-cap-micro', src: kat(40),
-    notes: ['Dokręcana ręcznie śrubokrętem Neo.'],
+    name: 'Osłona na Micro', orig: 'Neo Micro Abutment Protection Cylinder', photo: 'neo-cap-micro', torque: byHand(40), src: kat(40),
+    notes: ['Producent nie podaje liczby Ncm.'],
     variants: [{ code: '106.267' }],
   },
   {
     id: 'neo-cap-abut', role: 'gojenie', for: ['przykrecana'],
-    name: 'Osłona na GM Abutment', orig: 'Neo Abutment Protection Cylinder', photo: 'neo-cap-abut', src: kat(38),
-    notes: ['Dokręcana ręcznie śrubokrętem Neo.'],
+    name: 'Osłona na GM Abutment', orig: 'Neo Abutment Protection Cylinder', photo: 'neo-cap-abut', torque: byHand(38), src: kat(38),
+    notes: ['Producent nie podaje liczby Ncm.'],
     variants: [{ code: '106.221' }],
   },
 
@@ -336,9 +338,9 @@ const parts: Part[] = [
   },
   {
     id: 'neo-heal-cocr', role: 'gojenie', for: ['gojenie'],
-    name: 'Śruba gojąca pod łącznik CoCr', orig: 'GM Healing for CoCr Abutment', photo: 'neo-heal-cocr', src: kat(49),
+    name: 'Śruba gojąca pod łącznik CoCr', orig: 'GM Healing for CoCr Abutment', photo: 'neo-heal-cocr', torque: byHand(49), src: kat(49),
     warn: 'Zależna od średnicy implantu i tylko do implantów na poziomie kości.',
-    notes: ['Dokręcana ręcznie śrubokrętem Neo.'],
+    notes: ['Producent nie podaje liczby Ncm.'],
     variants: [{ code: '106.237', kind: NARROW_IMPLANT }, { code: '106.238', kind: REGULAR_IMPLANT }, { code: '106.239', kind: WIDE_IMPLANT }],
   },
 
@@ -365,8 +367,8 @@ const parts: Part[] = [
   },
   {
     id: 'neo-prov', role: 'cylinder', for: ['tymczasowa'],
-    name: 'Czapeczka tymczasowa na łącznik', orig: 'Click Universal / Anatomic Abutment Provisional Coping', photo: 'neo-prov', src: kat(42),
-    notes: ['Zatrzaskiwana, bez śruby. Do łączników uniwersalnych i anatomicznych (te ostatnie: s. 41).'],
+    name: 'Czapeczka tymczasowa na łącznik', orig: 'Click Universal / Anatomic Abutment Provisional Coping', photo: 'neo-prov', torque: { driver: 'zatrzaskiwana na łączniku' }, src: kat(42),
+    notes: ['Do łączników uniwersalnych i anatomicznych (te ostatnie: s. 41).'],
     variants: [
       { code: '118.304', kind: 'uniwersalny Ø3,3, trzon 4 mm' }, { code: '118.306', kind: 'uniwersalny Ø4,5, trzon 4 mm' }, { code: '118.305', kind: 'uniwersalny Ø3,3, trzon 6 mm' }, { code: '118.307', kind: 'uniwersalny Ø4,5, trzon 6 mm' },
       { code: '118.334', kind: 'anatomiczny' }, { code: '118.335', kind: 'anatomiczny wąski' },

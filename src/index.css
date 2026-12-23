@@ -44,10 +44,10 @@ main > .src { margin: .3rem .5rem 0; }
 .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: var(--gap); padding: max(.5rem, env(safe-area-inset-top)) 0 .5rem; margin-top: calc(-1 * env(safe-area-inset-top)); background: var(--bg); }
 .round { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--card); }
 .chip-pf { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; padding: .3rem 1.25rem; border-radius: 24px; background: var(--pf); color: var(--pf-ink); font-weight: 650; line-height: 1.15; letter-spacing: -.01em; }
-.title { padding: 1rem .5rem 1.25rem; font-size: 2.1rem; line-height: 1.05; }
+.title { padding: 1rem .5rem 1.25rem; font-size: min(2.1rem, 11vw); line-height: 1.05; }
 .title h1, .title p { font-size: inherit; }
 .title p { color: var(--muted); }
-.title.brand { padding-top: 1.75rem; font-size: 3.4rem; }
+.title.brand { padding-top: 1.75rem; font-size: min(3.4rem, 16vw); }
 
 /* kafle */
 .card { border-radius: var(--r); background: var(--card); padding: 1.1rem; }
@@ -131,6 +131,7 @@ details[open]::details-content { block-size: auto; }
 .torque { margin-top: .5rem; line-height: 1.2; }
 .torque b { display: block; font-size: 2.1rem; line-height: 1; font-weight: 600; letter-spacing: -.045em; }
 .torque b small { font-size: .92rem; letter-spacing: 0; }
+.torque .word, .torques .word { font-size: 1.45rem; letter-spacing: -.02em; }
 .torque span { display: block; margin-top: .2rem; font-size: .92rem; }
 .fits { margin-top: .85rem; font-weight: 650; }
 .part > .codes { margin-top: .75rem; }

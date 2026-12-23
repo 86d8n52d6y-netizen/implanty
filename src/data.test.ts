@@ -76,6 +76,19 @@ test('Neodent: sekwencje dokładnie jak w tabeli (podręcznik chirurgiczny, s. 2
   ])
 })
 
+test.each(SYSTEMS)('$id: każda część zakładana w ustach mówi, jak ją dokręcić', (s) => {
+  expect(s.parts.filter((p) => !['lab', 'narzedzie', 'retencja'].includes(p.role) && !p.torque).map((p) => p.id)).toEqual([])
+})
+
+test('scanbody: moment dokładnie jak w dokumentach producentów', () => {
+  const scan = SYSTEMS.flatMap((s) => s.parts).filter((p) => p.role === 'skan').map((p) => [p.id, p.torque!.ncm ?? (p.torque!.hand ? 'ręcznie' : 'bez śruby')])
+  expect(Object.fromEntries(scan)).toEqual({
+    'tpc-scanbody': '10–15', 'tpc-scanpost': '10–15', 'tpc-mu-scanbody': '15', 'tpc-loc-scanbody': 'bez śruby',
+    'ev-ioflo': 'ręcznie', 'ev-ioflos': 'ręcznie',
+    'neo-scan': 'ręcznie', 'neo-scan-mini': 'ręcznie', 'neo-scan-micro': 'ręcznie', 'neo-scan-abut': 'ręcznie', 'neo-scan-uni': 'bez śruby', 'neo-scan-od': 'bez śruby',
+  })
+})
+
 test('Neodent: prosty Mini Conical 32, kątowy 20 Ncm, inne śrubokręty', () => {
   const [straight, angled] = ['neo-mini', 'neo-mini-angled'].map((id) => SYSTEMS[2].parts.find((p) => p.id === id)!.torque!)
   expect([straight.ncm, angled.ncm]).toEqual(['32', '20'])

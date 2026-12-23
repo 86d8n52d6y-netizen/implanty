@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Part, Platform, System, Torque, Variant } from './data/types.ts'
 import { unlock, usePhotos } from './photos.ts'
-import { mm, sourceText, tint } from './select.ts'
+import { mm, sourceText, tighten, tint } from './select.ts'
 
 /** Pigułka w kolorze platformy zostaje na górze przy przewijaniu, żeby pomyłka była widoczna od razu. */
 export function Header({ title, sub, back, platform, chip }: { title: string; sub?: string; back?: string; platform?: Platform; chip?: string }) {
@@ -75,9 +75,10 @@ export function PhotoLock({ open }: { open?: boolean }) {
 const Plus = () => <svg className="plus" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 7v10M7 12h10" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /></svg>
 
 function TorqueView({ torque }: { torque: Torque }) {
+  const [big, unit] = tighten(torque)
   return (
     <p className="torque">
-      <b>{torque.ncm}<small> Ncm{torque.hand && ', ręcznie'}</small></b>
+      <b className={unit ? undefined : 'word'}>{big}{unit && <small> {unit}</small>}</b>
       <span>{torque.driver}</span>
     </p>
   )
