@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Part, Platform, System, Torque, Variant } from './data/types.ts'
+import { SYSTEMS } from './data/index.ts'
 import { unlock, usePhotos } from './photos.ts'
 import { mm, sourceText, tighten, tint } from './select.ts'
 
@@ -23,6 +24,17 @@ export function Header({ title, sub, back, platform, chip }: { title: string; su
     </>
   )
 }
+
+/** Pasek systemów, tylko na komputerze. */
+export const Rail = ({ active }: { active?: string }) => (
+  <nav className="rail" aria-label="Pasek systemów">
+    <a href="#/" aria-label="Start" aria-current={active ? undefined : 'page'}>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4.5 11 12 4.5 19.5 11v8.5h-5V14h-5v5.5h-5z" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" /></svg>
+      <span>Start</span>
+    </a>
+    {SYSTEMS.map((s) => <a key={s.id} href={`#/${s.id}/p`} aria-label={`${s.id.toUpperCase()}, ${s.name}`} aria-current={active === s.id ? 'page' : undefined}><b>{s.id.toUpperCase()}</b><span>{s.name}</span></a>)}
+  </nav>
+)
 
 /** Samo zdjęcie, do kafli, które są linkami. */
 export function Img({ id }: { id: string | undefined }) {

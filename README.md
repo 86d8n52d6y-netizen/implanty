@@ -8,4 +8,6 @@ Aplikacja webowa przy fotelu: system → średnica → odbudowa → komponenty, 
 - `npm run check:codes -- "<folder z PDF-ami>"`: czy każdy kod i każda liczba Ncm istnieje w dokumencie producenta (tylko lokalnie).
 - `npm run photos`: szyfruje `.photos/*.webp` do `public/photos.bin`; hasło z Pęku kluczy macOS (`implanty-zdjecia`).
 
-Zdjęcia i katalogi należą do producentów. Katalogów nie ma w repozytorium, a zdjęcia są zaszyfrowane. Aplikacja nie zastępuje instrukcji producenta (IFU).
+Zdjęcia w tle (Wikimedia Commons, przycięte i przyciemnione albo rozjaśnione): ciemne [Dental implants](https://commons.wikimedia.org/wiki/File:Dental_implants.jpg), Tiia Monto, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); jasne [Dental implants (Unsplash)](https://commons.wikimedia.org/wiki/File:Dental_implants_(Unsplash).jpg), Peter Kasprzyk, CC0.
+
+Zdjęcia części i katalogi należą do producentów. Katalogów nie ma w repozytorium, a zdjęcia są zaszyfrowane. Aplikacja nie zastępuje instrukcji producenta (IFU).

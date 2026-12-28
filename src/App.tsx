@@ -1,9 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { SYSTEMS } from './data/index.ts'
 import type { Implant, System } from './data/types.ts'
 import { addRecent, readRecent } from './recent.ts'
 import { drillsFor, findCode, implantName, mm, partsFor, RESTORATIONS, ROLES, sourceText, systemById, tighten, tint } from './select.ts'
-import { Header, Img, PartCard, Photo, PhotoLock, Unverified } from './ui.tsx'
+import { Header, Img, PartCard, Photo, PhotoLock, Rail, Unverified } from './ui.tsx'
 
 const useHash = () => useSyncExternalStore((l) => { addEventListener('hashchange', l); return () => removeEventListener('hashchange', l) }, () => location.hash)
 
@@ -13,7 +13,13 @@ export default function App() {
   const hash = useHash()
   // Po wyborze średnicy ekran sam podjeżdża do następnego kroku. Klamry konieczne: w Chrome scrollTo zwraca Promise, a React wziąłby go za cleanup.
   useEffect(() => { if (document.getElementById('dalej')) scrollToId('dalej'); else scrollTo(0, 0) }, [hash])
-  const [id, view, size, last] = hash.replace(/^#\/?/, '').split('/')
+  return <><Rail active={systemById(route(hash)[0])?.id} /><Screen hash={hash} /></>
+}
+
+const route = (hash: string) => hash.replace(/^#\/?/, '').split('/')
+
+function Screen({ hash }: { hash: string }) {
+  const [id, view, size, last] = route(hash)
   const system = systemById(id)
   if (!system) return <Start />
   if (view === 'kontrola') return <Control system={system} />
@@ -61,6 +67,7 @@ function Start() {
           </>
         )}
         <p className="legal">Dane z katalogów producentów. Decyzja kliniczna należy do Ciebie, a przed zabiegiem obowiązuje aktualna instrukcja (IFU) producenta.</p>
+        <p className="legal">Zdjęcie w ciemnym tle: <a href="https://commons.wikimedia.org/wiki/File:Dental_implants.jpg">Tiia Monto</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.pl">CC BY 4.0</a>, przycięte i przyciemnione.</p>
       </main>
     </>
   )
@@ -85,7 +92,7 @@ function SizePicker({ system, implants, selected, base }: { system: System; impl
             <p><b>{p.key}</b><span>{p.hint}</span></p>
             <div>
               {implants.filter((i) => i.platform === p.key).map((i) => (
-                <a key={i.key} href={`${base}/${i.key}`} aria-current={selected?.key === i.key ? 'true' : undefined}>{mm(i.d)}{i.line && <small>{i.line}</small>}</a>
+                <a key={i.key} href={`${base}/${i.key}`} style={{ '--d': i.d } as CSSProperties} aria-current={selected?.key === i.key ? 'true' : undefined}>{mm(i.d)}{i.line && <small>{i.line}</small>}</a>
               ))}
             </div>
           </div>
@@ -107,21 +114,23 @@ function Prosthetics({ system, implant: chosen }: { system: System; implant?: Im
   return (
     <>
       <Header title={system.name} sub={system.maker} back="#/" platform={platformOf(system, implant)} chip={chipOf(implant, 'protetyka')} />
-      <main>
+      <main className="split">
         <PhotoLock />
         <Unverified system={system} />
         {single ? <p className="muted">{system.sizeNote}</p> : <SizePicker system={system} implants={system.implants.filter((i) => !i.line)} selected={implant} base={base} />}
-        <h2 id={implant && !single ? 'dalej' : undefined}>Odbudowa</h2>
-        {implant ? (
-          <nav className="tiles" aria-label="Odbudowa">
-            {RESTORATIONS.map((r) => (
-              <a key={r.key} className="card tile" href={`${base}/${implant.key}/${r.key}`}>
-                <b>{r.name}</b>
-                <Img id={partsFor(system, implant.platform, r.key).find((p) => p.role === 'lacznik' || p.role === 'gojenie')?.photo} />
-              </a>
-            ))}
-          </nav>
-        ) : <p className="muted">Najpierw wybierz średnicę.</p>}
+        <section className={single ? undefined : 'side'}>
+          <h2 id={implant && !single ? 'dalej' : undefined}>Odbudowa</h2>
+          {implant ? (
+            <nav className="tiles" aria-label="Odbudowa">
+              {RESTORATIONS.map((r) => (
+                <a key={r.key} className="card tile" href={`${base}/${implant.key}/${r.key}`}>
+                  <b>{r.name}</b>
+                  <Img id={partsFor(system, implant.platform, r.key).find((p) => p.role === 'lacznik' || p.role === 'gojenie')?.photo} />
+                </a>
+              ))}
+            </nav>
+          ) : <p className="muted">Najpierw wybierz średnicę.</p>}
+        </section>
       </main>
       <Tabs system={system} active="p" />
     </>
@@ -140,13 +149,13 @@ function Result({ system, implant, restoration }: { system: System; implant: Imp
   return (
     <>
       <Header title={restoration.name} back={`#/${system.id}/p/${implant.key}`} platform={platform} chip={chipOf(implant, system.name)} />
-      <main>
+      <main className="split">
         <PhotoLock />
         <Unverified system={system} />
         {implant.warn && <p className="warn">{implant.warn}</p>}
         {gap && <p className="warn">{gap.text}</p>}
         {torques.length > 0 && (
-          <section className="card torques" aria-label="Momenty dokręcania">
+          <section className="card torques" style={tint(platform)} aria-label="Momenty dokręcania">
             <dl>
               {torques.map(([key, list]) => {
                 const [big, unit] = tighten(list[0].torque!)
@@ -155,12 +164,14 @@ function Result({ system, implant, restoration }: { system: System; implant: Imp
             </dl>
           </section>
         )}
-        {roles.map(({ key, name }) => (
-          <section key={key} id={key}>
-            <h2>{name}</h2>
-            <div className="grid">{parts.filter((p) => p.role === key).map((p) => <PartCard key={p.id} part={p} system={system} />)}</div>
-          </section>
-        ))}
+        <div className={torques.length > 0 ? 'side' : undefined}>
+          {roles.map(({ key, name }) => (
+            <section key={key} id={key}>
+              <h2>{name}</h2>
+              <div className="grid">{parts.filter((p) => p.role === key).map((p) => <PartCard key={p.id} part={p} system={system} />)}</div>
+            </section>
+          ))}
+        </div>
       </main>
       <nav className="dock" aria-label="Przejdź do działu">
         {roles.map(({ key, name }) => <button key={key} type="button" onClick={() => scrollToId(key)}>{name}</button>)}
@@ -182,41 +193,43 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
   return (
     <>
       <Header title={system.name} sub={system.maker} back="#/" platform={platform} chip={chipOf(implant, 'chirurgia')} />
-      <main>
+      <main className="split">
         <PhotoLock />
         <Unverified system={system} />
-        <SizePicker system={system} implants={system.implants.filter((i) => system.drills[i.key])} selected={implant} base={base} />
-        {implant && (
-          <div id={steps ? undefined : 'dalej'} className="next">
-            {implant.warn && <p className="warn">{implant.warn}</p>}
-            {implant.notes && <ul className="notes">{implant.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-            <h2>Długość{code && <> <b className="code">{code}</b></>}</h2>
-            <div role="group" aria-label="Długość">
-              {implant.lengths.map(([l]) => <button key={l} type="button" className="pill solid" aria-pressed={l === length} onClick={() => setLength(l === length ? undefined : l)}>{mm(l)} mm</button>)}
+        <div>
+          <SizePicker system={system} implants={system.implants.filter((i) => system.drills[i.key])} selected={implant} base={base} />
+          {implant && (
+            <div id={steps ? undefined : 'dalej'} className="next">
+              {implant.warn && <p className="warn">{implant.warn}</p>}
+              {implant.notes && <ul className="notes">{implant.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+              <h2>Długość{code && <> <b className="code">{code}</b></>}</h2>
+              <div role="group" aria-label="Długość">
+                {implant.lengths.map(([l]) => <button key={l} type="button" className="pill solid" aria-pressed={l === length} onClick={() => setLength(l === length ? undefined : l)}>{mm(l)} mm</button>)}
+              </div>
+              <h2>Kość i protokół</h2>
+              <nav className="tiles protocols" aria-label="Kość i protokół">
+                {system.protocols.filter((p) => system.drills[implant.key]?.[p.key]).map((p) => <a key={p.key} className="card" href={`${base}/${implant.key}/${p.key}`} aria-current={p.key === protocol ? 'true' : undefined}><b>{p.name}</b><small>{p.hint}</small></a>)}
+              </nav>
             </div>
-            <h2>Kość i protokół</h2>
-            <nav className="tiles protocols" aria-label="Kość i protokół">
-              {system.protocols.filter((p) => system.drills[implant.key]?.[p.key]).map((p) => <a key={p.key} className="card" href={`${base}/${implant.key}/${p.key}`} aria-current={p.key === protocol ? 'true' : undefined}><b>{p.name}</b><small>{p.hint}</small></a>)}
-            </nav>
-          </div>
-        )}
-        {implant && steps && (
-          <>
-            <h2 id="dalej">Wiertła{length && ` do znacznika ${mm(length)} mm`}</h2>
-            <ol className="steps">
-              {steps.map((s, i) => (
-                <li key={s.code ?? i} className="card">
-                  <Photo id={s.photo} alt={s.name} />
-                  <div><b>{s.name}</b><small>{s.code}{s.alt && ` / ${s.alt}`}{s.optional && (s.code ? ', opcjonalnie' : 'opcjonalnie')}</small><p>{s.rpm}<small> obr./min</small></p>{s.note && <small>{s.note}</small>}</div>
-                </li>
-              ))}
-            </ol>
-            <p className="muted">{implant.drills?.note ?? system.drillNote}</p>
-            <p className="src">{sourceText(system, implant.drills?.src ?? system.drillSrc)}</p>
-          </>
-        )}
+          )}
+        </div>
         {implant && (
-          <>
+          <div className="side">
+            {steps && (
+              <>
+                <h2 id="dalej">Wiertła{length && ` do znacznika ${mm(length)} mm`}</h2>
+                <ol className="steps">
+                  {steps.map((s, i) => (
+                    <li key={s.code ?? i} className="card">
+                      <Photo id={s.photo} alt={s.name} />
+                      <div><b>{s.name}</b><small>{s.code}{s.alt && ` / ${s.alt}`}{s.optional && (s.code ? ', opcjonalnie' : 'opcjonalnie')}</small><p>{s.rpm}<small> obr./min</small></p>{s.note && <small>{s.note}</small>}</div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="muted">{implant.drills?.note ?? system.drillNote}</p>
+                <p className="src">{sourceText(system, implant.drills?.src ?? system.drillSrc)}</p>
+              </>
+            )}
             <h2>Wprowadzanie implantu</h2>
             <dl className="card facts">
               {system.insertion.filter((f) => !f.platform || f.platform === implant.platform).map((f) => (
@@ -225,7 +238,7 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
             </dl>
             <h2>Na co uważać</h2>
             <ul className="card notes">{system.cautions.map((c) => <li key={c.text}>{c.text} <small className="src">{sourceText(system, c.src)}</small></li>)}</ul>
-          </>
+          </div>
         )}
       </main>
       <Tabs system={system} active="ch" />
