@@ -132,6 +132,8 @@ test('Neodent: bez pytania o średnicę, prosty 32 i kątowy 20 Ncm; Ø6,0 bez k
   await expect(page.getByText('140.949 / 109.949')).toBeVisible()
   await expect(page.locator('.steps li').last()).toContainText('103.516')
   await axe(page)
+  await page.goto('./')
+  await expect(page.getByRole('navigation', { name: 'Ostatnio używane' })).toContainText('Wiertła: kość I i II')
 })
 
 const RESULTS = ['przykrecana', 'cementowana', 'most', 'proteza', 'tymczasowa', 'gojenie']
