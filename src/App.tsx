@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { SYSTEMS } from './data/index.ts'
 import type { Implant, System } from './data/types.ts'
 import { addRecent, readRecent } from './recent.ts'
@@ -12,7 +12,8 @@ const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({
 export default function App() {
   const hash = useHash()
   // Po wyborze średnicy ekran sam podjeżdża do następnego kroku. Klamry konieczne: w Chrome scrollTo zwraca Promise, a React wziąłby go za cleanup.
-  useEffect(() => { if (document.getElementById('dalej')) scrollToId('dalej'); else scrollTo(0, 0) }, [hash])
+  // Layout: razem z rysowaniem, bo zwykły efekt biegnie później i cofał przewinięcie zrobione w międzyczasie.
+  useLayoutEffect(() => { if (document.getElementById('dalej')) scrollToId('dalej'); else scrollTo(0, 0) }, [hash])
   return <><Rail active={systemById(route(hash)[0])?.id} /><Screen hash={hash} /></>
 }
 
