@@ -189,7 +189,7 @@ function Surgery({ system, implant, protocol }: { system: System; implant?: Impl
   const steps = implant && protocol ? drillsFor(system, implant.key, protocol) : undefined
   const sub = implant && `${system.name}, ${implantName(implant)}, ${implant.platform}`
   const color = platform?.color ?? 'transparent'
-  useEffect(() => { if (steps && chosen && sub) addRecent({ hash: location.hash, title: `Wiertła: ${chosen.name.toLowerCase()}`, sub, color }) }, [steps, chosen, sub, color])
+  useEffect(() => { if (steps && chosen && sub) addRecent({ hash: location.hash, title: `Wiertła: ${chosen.name[0].toLowerCase()}${chosen.name.slice(1)}`, sub, color }) }, [steps, chosen, sub, color])
   const code = implant?.lengths.find(([l]) => l === length)?.slice(1).join(' / ')
   return (
     <>
