@@ -84,7 +84,7 @@ test('scanbody: moment dokładnie jak w dokumentach producentów', () => {
   const scan = SYSTEMS.flatMap((s) => s.parts).filter((p) => p.role === 'skan').map((p) => [p.id, p.torque!.ncm ?? (p.torque!.hand ? 'ręcznie' : 'bez śruby')])
   expect(Object.fromEntries(scan)).toEqual({
     'tpc-scanbody': '10–15', 'tpc-scanpost': '10–15', 'tpc-mu-scanbody': '15', 'tpc-loc-scanbody': 'bez śruby',
-    'ev-ioflo': 'ręcznie', 'ev-ioflos': 'ręcznie',
+    'ev-ioflo': 'ręcznie', 'ev-ioflos': 'ręcznie', 'ev-ioflos-mb': 'ręcznie',
     'neo-scan': 'ręcznie', 'neo-scan-mini': 'ręcznie', 'neo-scan-micro': 'ręcznie', 'neo-scan-abut': 'ręcznie', 'neo-scan-uni': 'bez śruby', 'neo-scan-od': 'bez śruby',
   })
 })

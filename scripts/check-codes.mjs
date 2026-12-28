@@ -8,7 +8,7 @@ import { SYSTEMS } from '../src/data/index.ts'
 const dir = process.argv[2]
 const FILES = {
   tpc: { prot: 'BioHorizons_TPC_Prosthetic_Catalog.pdf', chir: 'BioHorizons_TPC_Surgical_Manual_Catalog.pdf', pro: 'BioHorizons_Prosthetic_Solutions_2026.pdf', loc: 'LOCATOR_scanbody_instrukcja.pdf' },
-  ev: { kat: 'EV_Prosthetics_Catalog.pdf', pod: 'EV_Prosthetics_Manual.pdf', chir: 'PrimeTaper_Surgical_Manual_Catalog.pdf', flo: 'Atlantis_IO_FLO_instrukcja_PL.pdf', flos: 'Atlantis_IO_FLO-S_instrukcja_PL.pdf' },
+  ev: { kat: 'EV_Prosthetics_Catalog.pdf', pod: 'EV_Prosthetics_Manual.pdf', chir: 'PrimeTaper_Surgical_Manual_Catalog.pdf', flo: 'Atlantis_IO_FLO_instrukcja_PL.pdf', flos: 'Atlantis_IO_FLO-S_instrukcja_PL.pdf', tab: 'Atlantis_FLO-S_tabela_zgodnosci_2023.pdf' },
   neo: { kat: 'Neodent_katalog_UE_2022.pdf', pod: 'Neodent_GM_Prosthetics_Manual.pdf', chir: 'Neodent_GM_Surgical_Manual.pdf', tin: 'Neodent_ulotka_TiN_2025.pdf', usa: 'Neodent_katalog_USA_2026.pdf' },
 }
 const JXA = `ObjC.import('PDFKit');function run(a){const d=$.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0]));const o=[];for(let i=0;i<d.pageCount;i++)o.push(ObjC.unwrap(d.pageAtIndex(i).string));return JSON.stringify(o)}`

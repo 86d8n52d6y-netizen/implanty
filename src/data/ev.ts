@@ -2,7 +2,8 @@ import { rows, type DrillStep, type Implant, type Part, type Source, type System
 
 // Źródła: „kat” = EV_Prosthetics_Catalog.pdf (32672075-USX-2109), „pod” = EV_Prosthetics_Manual.pdf (32671924-USX-2403),
 // „chir” = PrimeTaper_Surgical_Manual_Catalog.pdf (32672215-USX-US-2109),
-// „flo” = Atlantis_IO_FLO_instrukcja_PL.pdf (4219, 04.2024), „flos” = Atlantis_IO_FLO-S_instrukcja_PL.pdf (2663, 03.2020).
+// „flo” = Atlantis_IO_FLO_instrukcja_PL.pdf (4219, 04.2024), „flos” = Atlantis_IO_FLO-S_instrukcja_PL.pdf (2663, 03.2020),
+// „tab” = Atlantis_FLO-S_tabela_zgodnosci_2023.pdf (32670817-USX-2302).
 // Numery stron to strony pliku PDF. Tabele i protokoły odczytane z obrazu stron, nie z samego tekstu.
 const XS = 'XS'
 const S = 'S'
@@ -31,9 +32,16 @@ const parts: Part[] = [
   {
     id: 'ev-ioflos', role: 'skan', for: ['most'],
     name: 'Scanbody do konstrukcji Atlantis', orig: 'Atlantis IO FLO-S', photo: 'ev-ioflos', torque: { hand: true, driver: 'lekka siła palców', src: ['flos', 1] }, src: ['kat', 22],
-    warn: 'To kody na poziomie implantu. Według podręcznika (s. 11) IO FLO-S służy też do skanu MultiBase, ale kodu tej wersji katalogi nie podają.',
-    notes: ['W ustach tylko wersja z napisem IO. Bez napisu wyłącznie do skanu modelu.', 'Producent nie podaje liczby Ncm. Między scanbody a implantem nie może być szczeliny.'],
+    warn: 'Tylko na implant. Na łącznik MultiBase jest osobny scanbody, A04S.',
+    notes: ['W ustach tylko wersja z napisem IO. Bez napisu wyłącznie do skanu modelu.', 'Producent nie podaje liczby Ncm. Między scanbody a implantem nie może być szczeliny.', 'Na zdjęciu rozmiar S (A04L).'],
     variants: [{ code: '68020018', p: XS, kind: 'A04K' }, { code: '68020019', p: S, kind: 'A04L' }, { code: '68020020', p: M, kind: 'A04M' }, { code: '68020021', p: L, kind: 'A04N' }],
+  },
+  {
+    id: 'ev-ioflos-mb', role: 'skan', for: ['most'],
+    name: 'Scanbody Atlantis na MultiBase', orig: 'Atlantis IO FLO-S', photo: 'ev-ioflos-mb', torque: { hand: true, driver: 'lekka siła palców', src: ['flos', 1] }, src: ['tab', 2],
+    warn: 'Tylko na łącznik MultiBase, nie na implant.',
+    notes: ['Jeden dla wszystkich rozmiarów. Do skanu w ustach.', 'Producent nie podaje liczby Ncm. Między scanbody a łącznikiem nie może być szczeliny.', 'Kod oznacza zestaw. Dostępność zależy od kraju, zapytaj przedstawiciela.'],
+    variants: [{ code: '68020034', kind: 'A04S' }],
   },
 
   // ---------- korona przykręcana i cementowana ----------
@@ -350,7 +358,7 @@ export const ev: System = {
   name: 'PrimeTaper EV',
   maker: 'Dentsply Sirona',
   photo: 'ev-i42',
-  docs: { kat: 'Katalog protetyczny EV', pod: 'Podręcznik protetyczny EV', chir: 'Instrukcja chirurgiczna PrimeTaper', flo: 'Instrukcja Atlantis IO FLO', flos: 'Instrukcja Atlantis IO FLO-S' },
+  docs: { kat: 'Katalog protetyczny EV', pod: 'Podręcznik protetyczny EV', chir: 'Instrukcja chirurgiczna PrimeTaper', flo: 'Instrukcja Atlantis IO FLO', flos: 'Instrukcja Atlantis IO FLO-S', tab: 'Tabela zgodności Atlantis FLO-S' },
   platforms: [
     { key: XS, color: '#1fa58f', ink: '#14151a', hint: 'Kolor zielony' },
     { key: S, color: '#c77dbd', ink: '#14151a', hint: 'Kolor fioletowy' },
