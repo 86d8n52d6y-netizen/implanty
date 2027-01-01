@@ -415,15 +415,15 @@ const SHORT: Pick<Implant, 'line' | 'notes' | 'drills'> = {
 }
 
 const implants: Implant[] = [
-  { key: '33', d: 3.3, platform: N, photo: 'tpc-i33', lengths: lens('33'), warn: ANTERIOR },
-  { key: '38n', d: 3.8, platform: N, photo: 'tpc-i38n', lengths: lens('38'), warn: ANTERIOR },
-  { key: '38r', d: 3.8, platform: R, photo: 'tpc-i38r', lengths: lens('38', 'R') },
-  { key: '42', d: 4.2, platform: R, photo: 'tpc-i42', lengths: lens('42') },
-  { key: '46', d: 4.6, platform: R, photo: 'tpc-i46', lengths: lens('46') },
-  { key: '52', d: 5.2, platform: R, photo: 'tpc-i52', lengths: lens('52', '', 15) },
-  { key: '42s', d: 4.2, platform: R, photo: 'tpc-i42s', lengths: [[7.5, 'CTA4207']], ...SHORT },
-  { key: '46s', d: 4.6, platform: R, photo: 'tpc-i46s', lengths: [[7.5, 'CTA4607']], ...SHORT },
-  { key: '52s', d: 5.2, platform: R, photo: 'tpc-i52s', lengths: [[7.5, 'CTA5207']], ...SHORT },
+  { key: '33', d: 3.3, platform: N, lengths: lens('33'), warn: ANTERIOR },
+  { key: '38n', d: 3.8, platform: N, lengths: lens('38'), warn: ANTERIOR },
+  { key: '38r', d: 3.8, platform: R, lengths: lens('38', 'R') },
+  { key: '42', d: 4.2, platform: R, lengths: lens('42') },
+  { key: '46', d: 4.6, platform: R, lengths: lens('46') },
+  { key: '52', d: 5.2, platform: R, lengths: lens('52', '', 15) },
+  { key: '42s', d: 4.2, platform: R, lengths: [[7.5, 'CTA4207']], ...SHORT },
+  { key: '46s', d: 4.6, platform: R, lengths: [[7.5, 'CTA4607']], ...SHORT },
+  { key: '52s', d: 5.2, platform: R, lengths: [[7.5, 'CTA5207']], ...SHORT },
 ]
 
 // Kolor pierścienia wiertła = średnica implantu (s. 9–10 PDF): fioletowy 3,3; żółty 3,8; pomarańczowy 4,2; zielony 4,6; biały 5,2.

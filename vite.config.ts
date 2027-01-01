@@ -8,7 +8,6 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,png,webp,bin}'], maximumFileSizeToCacheInBytes: 12_000_000 },
       manifest: {
         name: 'Implanty',

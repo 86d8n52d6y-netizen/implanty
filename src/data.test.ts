@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { pack } from '../scripts/pack.mjs'
+import { pack } from '../scripts/pack.ts'
 import { SYSTEMS } from './data/index.ts'
 import { decrypt, normalize } from './photos.ts'
 import { drillsFor, findCode, partsFor, RESTORATIONS } from './select.ts'
@@ -106,8 +106,9 @@ test('szukanie po kodzie: małe litery, spacje, myślniki', () => {
 
 test('zdjęcia: dobre hasło otwiera, złe nie', async () => {
   expect(normalize(' ABcd2345 ef')).toBe('abcd-2345-ef')
-  const bin = await pack({ a: 'QUJD' }, 'dobre')
+  const bin = await pack({ a: Buffer.from('ABC'), ż: Buffer.from('dé') }, 'dobre')
   const buf = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length) as ArrayBuffer
-  expect(await decrypt(buf, 'dobre')).toEqual({ a: 'QUJD' })
+  const files = await Promise.all(Object.entries(await decrypt(buf, 'dobre')).map(async ([id, file]) => [id, await file.text()]))
+  expect(files).toEqual([['a', 'ABC'], ['ż', 'dé']])
   await expect(decrypt(buf, 'zle')).rejects.toThrow()
 })

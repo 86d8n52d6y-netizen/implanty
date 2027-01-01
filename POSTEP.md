@@ -24,6 +24,7 @@
 - [ ] Właściciel ogląda wzorcowe zrzuty ekranów
 
 ## Etap 5: Próba w gabinecie
+- [x] Porządki: lżejsze zdjęcia, mniej kodu i plików (1.01.2027)
 - [ ] Aplikacja działa płynnie na iPhonie
 - [ ] Momenty dobrze widać pod lampą
 - [ ] Policzone rowki na uchwycie MultiBase (w aplikacji 17° to 4, a 30° to 6)

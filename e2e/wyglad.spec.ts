@@ -4,8 +4,8 @@ import { SYSTEMS } from '../src/data/index.ts'
 import { PASSWORD, show, test, testPack } from './pomoc.ts'
 
 // Repo jest publiczne, więc zamiast zdjęć producentów wszędzie jest ikona aplikacji.
-const ICON = readFileSync('public/apple-touch-icon.png', 'base64')
-const PHOTOS = Object.fromEntries(SYSTEMS.flatMap((s) => [s, ...s.parts, ...s.implants, ...s.platforms]).flatMap((x) => ('photo' in x && x.photo ? [[x.photo, ICON]] : [])))
+const ICON = readFileSync('public/apple-touch-icon.png')
+const PHOTOS = Object.fromEntries(SYSTEMS.flatMap((s) => [s, ...s.parts]).flatMap((x) => (x.photo ? [[x.photo, ICON]] : [])))
 
 const SCREENS = { start: '', srednica: 'tpc/p/42', korona: 'tpc/p/42/przykrecana', most: 'neo/p/gm/most', wiertla: 'ev/ch/42/zalecany', kontrola: 'tpc/kontrola' }
 const VIEWS = {

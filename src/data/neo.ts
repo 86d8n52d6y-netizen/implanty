@@ -438,13 +438,13 @@ const BIG = 'Tylko kość III i IV. Do kości I i II producent tej średnicy nie
 const lengths = (...ends: [mm: number, end: string][]): Implant['lengths'] => ends.map(([l, end]) => [l, `140.${end}`, `109.${end}`])
 const implants: Implant[] = [
   { key: 'gm', d: 0, name: 'Ø3,5–7,0', platform: GM, lengths: [] },
-  { key: '35', d: 3.5, platform: GM, photo: 'neo-i35', lengths: lengths([8, '943'], [10, '944'], [11.5, '945'], [13, '946'], [16, '947'], [18, '988']) },
-  { key: '375', d: 3.75, platform: GM, photo: 'neo-i375', lengths: lengths([8, '976'], [10, '977'], [11.5, '978'], [13, '979'], [16, '980'], [18, '981']) },
-  { key: '40', d: 4, platform: GM, photo: 'neo-i40', lengths: lengths([8, '982'], [10, '983'], [11.5, '984'], [13, '985'], [16, '986'], [18, '987']) },
-  { key: '43', d: 4.3, platform: GM, photo: 'neo-i43', lengths: lengths([8, '948'], [10, '949'], [11.5, '950'], [13, '951'], [16, '952'], [18, '989']) },
-  { key: '50', d: 5, platform: GM, photo: 'neo-i50', lengths: lengths([8, '953'], [10, '954'], [11.5, '955'], [13, '956'], [16, '957'], [18, '990']) },
-  { key: '60', d: 6, platform: GM, photo: 'neo-i60', lengths: lengths([8, '1009'], [10, '1010'], [11.5, '1011'], [13, '1012']), warn: BIG },
-  { key: '70', d: 7, platform: GM, photo: 'neo-i70', lengths: lengths([8, '1059'], [10, '1060'], [11.5, '1061'], [13, '1062']), warn: BIG },
+  { key: '35', d: 3.5, platform: GM, lengths: lengths([8, '943'], [10, '944'], [11.5, '945'], [13, '946'], [16, '947'], [18, '988']) },
+  { key: '375', d: 3.75, platform: GM, lengths: lengths([8, '976'], [10, '977'], [11.5, '978'], [13, '979'], [16, '980'], [18, '981']) },
+  { key: '40', d: 4, platform: GM, lengths: lengths([8, '982'], [10, '983'], [11.5, '984'], [13, '985'], [16, '986'], [18, '987']) },
+  { key: '43', d: 4.3, platform: GM, lengths: lengths([8, '948'], [10, '949'], [11.5, '950'], [13, '951'], [16, '952'], [18, '989']) },
+  { key: '50', d: 5, platform: GM, lengths: lengths([8, '953'], [10, '954'], [11.5, '955'], [13, '956'], [16, '957'], [18, '990']) },
+  { key: '60', d: 6, platform: GM, lengths: lengths([8, '1009'], [10, '1010'], [11.5, '1011'], [13, '1012']), warn: BIG },
+  { key: '70', d: 7, platform: GM, lengths: lengths([8, '1059'], [10, '1060'], [11.5, '1061'], [13, '1062']), warn: BIG },
 ]
 
 // średnica → [zwykłe 35 mm, krótkie 31 mm]; Ø6 i Ø7 są tylko krótkie

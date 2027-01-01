@@ -24,14 +24,12 @@ export const ROLES: { key: Role; name: string }[] = [
 
 export const systemById = (id: string | undefined) => SYSTEMS.find((s) => s.id === id)
 
-const fits = (v: Variant, platform: string) => v.p === undefined || v.p === platform
-
 /** Części do odbudowy na danej platformie, każda tylko z pasującymi wariantami, w kolejności pracy. */
 export function partsFor(system: System, platform: string, restoration: Restoration): Part[] {
   return ROLES.flatMap(({ key }) =>
     system.parts
       .filter((p) => p.role === key && p.for.includes(restoration))
-      .map((p) => ({ ...p, variants: p.variants.filter((v) => fits(v, platform)) }))
+      .map((p) => ({ ...p, variants: p.variants.filter((v) => v.p === undefined || v.p === platform) }))
       .filter((p) => p.variants.length > 0),
   )
 }
