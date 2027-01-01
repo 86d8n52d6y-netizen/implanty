@@ -1,7 +1,6 @@
 export type Restoration = 'przykrecana' | 'cementowana' | 'most' | 'proteza' | 'tymczasowa' | 'gojenie'
 export type Role = 'skan' | 'gojenie' | 'lacznik' | 'sruba' | 'cylinder' | 'retencja' | 'lab' | 'narzedzie'
 
-
 /** Jeden wiersz tabeli w katalogu. Brak `p` = pasuje do każdej platformy systemu. */
 export interface Variant {
   code?: string
@@ -43,7 +42,6 @@ export interface Implant {
   name?: string
   platform: string
   line?: string
-  photo?: string
   /** `alt` = ten sam implant z inną powierzchnią */
   lengths: [mm: number, code?: string, alt?: string][]
   notes?: string[]
