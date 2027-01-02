@@ -5,10 +5,10 @@ description: Porządki w aplikacji bez zmiany jej działania – mniej kodu, szy
 
 # Porządki
 
-Cel: mniej kodu i plików, aplikacja działa **tak samo**. Bez nowych funkcji, zmian wyglądu, tekstów i zależności.
+Cel: mniej kodu i plików, aplikacja działa **tak samo**. Bez nowych funkcji, zmian wyglądu, tekstów i zależności. Skille pomocnicze są opcjonalne: gdy danego nie ma (np. w chmurze), zrób ten krok sam. Kolejność, zgody i raport zawsze według tej komendy, nie według nich.
 
 1. **Punkt wyjścia.** Czysta gałąź robocza od `main`; cudze niezapisane zmiany zostaw. Uruchom testy i zapisz wynik. Jeśli już teraz nie przechodzą, powiedz o tym przed zmianami. Zachowanie, którego testy nie obejmują, a które możesz naruszyć, zabezpiecz najpierw krótkim stałym testem. Zapisz miary: liczba linijek kodu, liczba i rozmiar śledzonych plików, rozmiar paczki lub czas kluczowych operacji.
-2. **Kod.** Szukaj martwego kodu, powtórzeń, zbędnych warstw, nieużywanych zależności oraz powtarzanych odczytów i obliczeń. Przed usunięciem sprawdź wszystkie użycia, także w testach, skryptach, konfiguracji i nazwach składanych z tekstu. Kodu używanego tylko w testach nie usuwaj: może czekać na podłączenie. Wymień go w raporcie.
+2. **Kod.** Gdy porządki obejmują całą aplikację, zacznij od skilla `ponytail:ponytail-audit`: to lista podejrzeń, każde sprawdź sam, a punkt 3 ma przed nią pierwszeństwo. Szukaj martwego kodu, powtórzeń, zbędnych warstw, nieużywanych zależności oraz powtarzanych odczytów i obliczeń. Przed usunięciem sprawdź wszystkie użycia, także w testach, skryptach, konfiguracji i nazwach składanych z tekstu. Kodu używanego tylko w testach nie usuwaj: może czekać na podłączenie. Wymień go w raporcie.
 3. **Nie ruszaj:** walidacji, obsługi błędów, zabezpieczeń, dostępności, migracji, odczytu starych kopii danych, źródeł reguł i treści medycznych. Nie usuwaj ani nie osłabiaj testów działających funkcji.
 4. **Pliki.** Sprawdź, co jest czytane na starcie rozmowy i czy każdy plik jest potrzebny. Szukaj też starych zrzutów, makiet, raportów i notatek z zakończonych etapów, zdublowanych konfiguracji i nieaktualnych dokumentów. Nie ruszaj zatwierdzonych wzorców wyglądu, decyzji ani źródeł. Śledzone w git usuń przez `git rm` (da się odzyskać). Plików nieśledzonych, kopii i danych nie usuwaj: podaj listę i zapytaj raz.
 5. **Zasoby.** Sprawdź rozmiar zdjęć, czcionek i bibliotek oraz to, czy wszystkie są używane. Odchudzaj tylko bez widocznej różnicy.
