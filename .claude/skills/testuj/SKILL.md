@@ -22,8 +22,8 @@ Zasady testowania z `CLAUDE.md` i `TESTING.md` projektu mają pierwszeństwo i s
 6. **Reguły na losowych danych.** Wypisz 3–6 reguł, które zawsze muszą być prawdą (suma części równa całości, dodanie i usunięcie wraca do tej samej kwoty, zapis i odczyt kopii dają to samo). Sprawdź każdą na co najmniej 1000 przypadków ze stałym ziarnem, zwykłą pętlą, bez nowej biblioteki. Dobieraj też granice: 0, 1 grosz, maksimum, przełom miesiąca i roku.
 7. **Psucie na siłę.** Puste i złe pola, bardzo długi tekst, emoji, podwójne kliknięcie, zamknięcie w trakcie zapisu, brak internetu, zły plik kopii, kopia ze starszej wersji.
 8. **Test testów.** W kopii zepsuj po jednym miejscu w najważniejszej logice (zmieniony znak, pominięty warunek, zła granica) i uruchom testy. Krótki: 3 usterki w zmienionym kodzie. Pełny: 8–12. Usterka, której nikt nie wykrył, to luka w testach, chyba że zmiana nie wpływa na wynik. Przywróć kod po każdej i na końcu potwierdź, że kopia jest czysta.
-9. **Wygląd.** Telefon, tablet i komputer, jasny i ciemny, duży tekst: nic nie wystaje, nie jest ucięte ani nieczytelne. Obejrzyj zrzuty sam. Wzorców nie zmieniaj.
-10. **Bezpieczeństwo** (tylko pełny): klucze i prywatne dane w kodzie, znane luki w bibliotekach, izolacja kont, obce adresy w ruchu sieciowym.
+9. **Wygląd.** Telefon, tablet i komputer, jasny i ciemny, duży tekst: nic nie wystaje, nie jest ucięte ani nieczytelne. Obejrzyj zrzuty sam. Wzorców nie zmieniaj. Pełny test aplikacji używanej na iPhonie: użyj też skilla `ios-review`, jeśli jest; jego uwagi to propozycje, `DESIGN.md` projektu ma pierwszeństwo.
+10. **Bezpieczeństwo** (tylko pełny): klucze i prywatne dane w kodzie, znane luki w bibliotekach, izolacja kont, obce adresy w ruchu sieciowym. Użyj też `ponytail:ponytail-audit`, jeśli jest: jego znaleziska to podejrzenia, do błędów wpisz tylko te, które sam powtórzysz.
 
 Krótki tryb pomija punkty, których zmiana nie dotyczy, i wymienia je w raporcie. Testy przejmujące mysz lub ekran: najpierw pytanie o przerwę, zgodnie ze wspólnymi zasadami.
 
@@ -39,4 +39,4 @@ Powtórz go na czysto najkrótszą drogą i, jeśli widać go na ekranie, zrób 
 4. **Czego nie sprawdzono** i dlaczego, oraz co użytkownik ma sprawdzić na prawdziwym urządzeniu.
 5. **Propozycje:** testy warte dodania na stałe (wykryły błąd lub zamykają lukę), a przy błędach pytanie z opcjami, co naprawić.
 
-Bez punktów i procentów „zdrowia”. Podgląd postępu i status dodaj tylko, gdy test był częścią większego zadania. Raport pełnego testu zapisz tam, gdzie projekt trzyma raporty (np. `docs/raporty-testow/`), bez commita. Posprzątaj po sobie: kopie, serwery, bazy testowe.
+Bez punktów i procentów „zdrowia”. Podgląd postępu i status dodaj tylko, gdy test był częścią większego zadania. Raport pełnego testu zapisz tam, gdzie projekt trzyma raporty (np. `docs/raporty-testow/`), bez commita; gdy nie ma takiego miejsca, zostaw go tylko w odpowiedzi. Posprzątaj po sobie: kopie, serwery, bazy testowe.

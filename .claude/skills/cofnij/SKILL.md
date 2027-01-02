@@ -5,7 +5,7 @@ description: Przywraca poprzednią działającą wersję aplikacji bez kasowania
 
 # Cofnięcie wersji
 
-Cofa się kod, nigdy dane. Najpierw pokaż i zapytaj, potem działaj.
+Cofa się kod, nigdy dane. Najpierw pokaż i zapytaj, potem działaj. Skille pomocnicze są opcjonalne: gdy danego nie ma (np. w chmurze), zrób ten krok sam. Kolejność, zgody i raport zawsze według tej komendy, nie według nich.
 
 1. **Ustal wersje.** Która działa teraz, kiedy ją wdrożono, która była poprzednia (`git log --first-parent main`, historia publikacji). Ustal, która zmiana wywołała problem: nie musi być ostatnia. Cofasz tylko ją, późniejsze dobre zmiany zostają. Gdy problem był już przed wdrożeniami, powiedz to, bo cofnięcie nie pomoże.
 2. **Sprawdź dane.** Czy wycofywana zmiana zmieniła budowę danych:
@@ -13,7 +13,7 @@ Cofa się kod, nigdy dane. Najpierw pokaż i zapytaj, potem działaj.
    - dane w przeglądarce lub telefonie: podniesiona wersja IndexedDB. Stara aplikacja ich **nie otworzy**;
    - aplikacja na Macu: zmieniony model danych. Stara aplikacja może ich nie otworzyć.
 
-   Jeśli stara wersja nie odczyta danych, **nie cofaj całości**. Znajdź przyczynę błędu i w kroku 3 daj do wyboru: szybka poprawka nowej wersji (zwykle najlepsza) albo wycofanie samej funkcji z zostawieniem nowej budowy danych. Do czasu odpowiedzi niczego nie zmieniaj w projekcie ani na stronie; próby rób na kopii w osobnym folderze. Nie przywracaj kopii bazy bez osobnej zgody: znikłyby wpisy dodane po jej zrobieniu.
+   Jeśli stara wersja nie odczyta danych, **nie cofaj całości**. Znajdź przyczynę błędu (gdy nie widać jej od razu, skillem `supermatt:diagnosing-bugs`, na kopii) i w kroku 3 daj do wyboru: szybka poprawka nowej wersji (zwykle najlepsza) albo wycofanie samej funkcji z zostawieniem nowej budowy danych. Do czasu odpowiedzi niczego nie zmieniaj w projekcie ani na stronie; próby rób na kopii w osobnym folderze. Nie przywracaj kopii bazy bez osobnej zgody: znikłyby wpisy dodane po jej zrobieniu.
 3. **Zapytaj raz**, z opcjami: co zniknie, co zostanie, czy dane są bezpieczne. Rekomendowana opcja pierwsza. Wybór to zgoda na cały pakiet razem z publikacją. Nie pytaj tylko wtedy, gdy użytkownik z góry zgodził się także na publikację, a dane są bezpieczne; samo „cofnij” to jeszcze nie ta zgoda.
 4. **Cofnij nowym zapisem:** gałąź od `main`, `git revert` (dla scalenia `git revert -m 1 <commit>`), testy, PR, krok „Przed scaleniem” z komendy `wdroz`, scalenie. Nigdy `git reset --hard` na `main` ani wymuszony push. Gdy winnych scaleń jest kilka, cofaj je od najnowszego. Dodaj test, który wykryłby zgłoszony błąd.
 5. **Opublikuj** według wiersza „Publikacja” w `CLAUDE.md` projektu. Aplikacja na Macu: najpierw zamknij ją zwykłym wyjściem.
